@@ -1,0 +1,25 @@
+# .NET
+api-dotnet/bin/
+api-dotnet/obj/
+api-dotnet/Storage/
+api-dotnet/wwwroot/
+
+# Database
+*.db
+
+# Python
+crypto-python/__pycache__/
+crypto-python/*.pyc
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
