@@ -1,0 +1,17 @@
+{
+  "name": "VerifyShot — Evidence Capture",
+  "short_name": "VerifyShot",
+  "description": "Криптографско доказателство за снимки и видеа",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0a'/><rect x='10' y='10' width='80' height='80' rx='15' fill='none' stroke='%2300e676' stroke-width='4'/><circle cx='50' cy='50' r='15' fill='%2300e676'/></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

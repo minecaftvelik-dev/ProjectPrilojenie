@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>VerifyShot</title>
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#0a0b0e;--bg2:#12131a;--card:#181a24;--card2:#1e2030;
+      --brd:rgba(255,255,255,.06);--brd2:rgba(255,255,255,.1);
+      --txt:#fff;--txt2:#9ca3af;--txt3:#6b7280;
+      --blue:#4c82fb;--blue2:#1652f0;--blueA:rgba(76,130,251,.12);--blueA2:rgba(76,130,251,.06);
+      --green:#27ad75;--greenA:rgba(39,173,117,.12);
+      --red:#df3b3b;--redA:rgba(223,59,59,.12);
+      --sans:'Inter',-apple-system,system-ui,sans-serif;
+      --sab:env(safe-area-inset-bottom,0px);--r:16px;--r2:12px;--r3:24px
+    }
+    html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+    .app{display:flex;flex-direction:column;height:100dvh}
+    .cnt{flex:1;overflow:hidden;position:relative}
+
+    /* ═══ TAB BAR ═══ */
+    .tbar{display:flex;background:var(--bg2);border-top:1px solid var(--brd);padding:6px 20px;padding-bottom:calc(6px + var(--sab));z-index:50;flex-shrink:0;gap:0}
+    .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer;border:none;background:none;color:var(--txt3);font-family:var(--sans);transition:color .2s}
+    .tb.on{color:var(--blue)}
+    .tb-i{font-size:22px;line-height:1;height:24px;display:flex;align-items:center;justify-content:center}
+    .tb-l{font-size:10px;font-weight:600}
+
+    .pnl{display:none;flex-direction:column;height:100%;position:absolute;inset:0;overflow:hidden;background:var(--bg)}.pnl.on{display:flex}
+
+    /* ═══ COMMON ═══ */
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;flex-shrink:0}
+    .hdr.abs{position:absolute;top:0;left:0;right:0;z-index:10;background:linear-gradient(to bottom,rgba(10,11,14,.95),transparent)}
+    .hdr.solid{background:var(--bg)}
+    .logo{display:flex;align-items:center;gap:10px}
+    .lo-i{width:32px;height:32px;background:var(--blue);border-radius:50%;display:grid;place-items:center}
+    .lo-i svg{width:16px;height:16px;fill:white}
+    .lo-t{font-weight:700;font-size:17px;letter-spacing:-.3px}.lo-t span{color:var(--blue)}
+
+    .bt{font-family:var(--sans);font-weight:600;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}.bt:active{transform:scale(.98);opacity:.8}
+    .b1{background:var(--blue);color:#fff;font-size:15px;padding:16px;width:100%;text-align:center;border-radius:var(--r3)}
+    .b2{background:var(--card);color:var(--txt);font-size:14px;padding:14px;width:100%;text-align:center;border-radius:var(--r3);border:1px solid var(--brd2)}
+    .b3{background:var(--blueA);color:var(--blue);font-size:14px;padding:14px;width:100%;text-align:center;border-radius:var(--r3)}
+
+    .cd{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden}
+    .cd-h svg{width:14px;height:14px;stroke:var(--blue);fill:none;stroke-width:2}
+    .cd-h{padding:10px 14px;border-bottom:1px solid var(--brd);font-size:13px;color:var(--txt2);font-weight:600;display:flex;align-items:center;gap:8px}
+    .cd-b{padding:2px 14px 6px}
+    .fl{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;gap:10px}.fl+.fl{border-top:1px solid var(--brd)}
+    .fl-l{font-size:12px;color:var(--txt3);font-weight:500;flex-shrink:0}
+    .fl-v{font-size:12px;font-weight:500;word-break:break-all;text-align:right;color:var(--txt2)}.fl-v.a{color:var(--blue)}
+    .cpb{font-size:11px;color:var(--blue);background:var(--blueA);border:none;padding:4px 10px;border-radius:8px;cursor:pointer;font-weight:600;margin-left:8px}
+
+    .tst{position:fixed;top:16px;left:16px;right:16px;padding:14px 20px;border-radius:var(--r);font-size:14px;font-weight:600;z-index:200;transform:translateY(-120%);transition:transform .3s;text-align:center;color:white}
+    .tst.sh{transform:translateY(0)}.tst.ok{background:var(--green)}.tst.er{background:var(--red)}
+
+    .ov{position:fixed;inset:0;background:rgba(10,11,14,.95);display:none;flex-direction:column;justify-content:center;align-items:center;gap:20px;z-index:100;backdrop-filter:blur(20px)}.ov.on{display:flex}
+    .sp{width:36px;height:36px;border:3px solid var(--card2);border-top-color:var(--blue);border-radius:50%;animation:spn .7s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+    .fls{position:fixed;inset:0;background:white;z-index:50;opacity:0;pointer-events:none;animation:fl .2s ease-out}@keyframes fl{0%{opacity:.4}100%{opacity:0}}
+
+    /* ═══ CAMERA ═══ */
+    .c-hi{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 32px;gap:24px}
+    .c-hi-i{width:80px;height:80px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:36px}
+    .c-hi h2{font-size:26px;font-weight:800;letter-spacing:-.5px}.c-hi h2 em{font-style:normal;color:var(--blue)}
+    .c-hi p{font-size:15px;color:var(--txt2);line-height:1.6;max-width:300px}
+    .srv{font-size:13px;color:var(--txt3);display:flex;align-items:center;gap:8px;font-weight:500}
+    .sd{width:8px;height:8px;border-radius:50%}.sd.on{background:var(--green)}.sd.off{background:var(--red)}
+
+    .vf{flex:1;position:relative;background:#000;overflow:hidden;touch-action:none}
+    .vf video{width:100%;height:100%;object-fit:cover;transform-origin:center;will-change:transform}.vf canvas{display:none}
+    .vf-c{position:absolute;inset:28px;pointer-events:none;z-index:5}
+    .vf-c::before,.vf-c::after,.vf-c b::before,.vf-c b::after{content:'';position:absolute;width:24px;height:24px;border-color:rgba(255,255,255,.5);border-style:solid;border-width:0;border-radius:4px}
+    .vf-c::before{top:0;left:0;border-top-width:2px;border-left-width:2px}.vf-c::after{top:0;right:0;border-top-width:2px;border-right-width:2px}
+    .vf-c b::before{bottom:0;left:0;border-bottom-width:2px;border-left-width:2px}.vf-c b::after{bottom:0;right:0;border-bottom-width:2px;border-right-width:2px}
+    .vf-t{position:absolute;bottom:16px;left:16px;font-size:12px;font-weight:600;color:rgba(255,255,255,.7);background:rgba(0,0,0,.4);padding:5px 12px;border-radius:10px;z-index:5;backdrop-filter:blur(8px)}
+    .geo{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.6);font-weight:500}
+    .geo-d{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}.geo-d.on{background:var(--green)}
+
+    .c-ct{background:var(--bg2);border-top:1px solid var(--brd);padding:20px;display:flex;justify-content:center;align-items:center;gap:32px;flex-shrink:0}
+    .bsh{width:72px;height:72px;border-radius:50%;background:transparent;border:4px solid rgba(255,255,255,.3);position:relative;padding:0;cursor:pointer}
+    .bsh::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fff;transition:all .15s}.bsh:active::after{inset:8px;background:var(--blue)}
+    .bsm{width:44px;height:44px;border-radius:50%;background:var(--card);border:none;display:grid;place-items:center;font-size:18px;cursor:pointer;color:var(--txt2)}
+
+    .pv{flex:1;background:#000;position:relative;overflow:hidden}.pv img{width:100%;height:100%;object-fit:contain}
+    .pv-b{position:absolute;top:72px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;background:rgba(0,0,0,.5);color:rgba(255,255,255,.8);padding:6px 16px;border-radius:20px;white-space:nowrap;backdrop-filter:blur(8px)}
+    .pv-a{display:flex;gap:12px;padding:16px 20px;background:var(--bg2);border-top:1px solid var(--brd);flex-shrink:0}.pv-a .bt{flex:1;padding:14px;font-size:14px}
+
+    .r-s{flex:1;overflow-y:auto;padding:12px 16px}
+    .r-t{text-align:center;padding:10px 0 12px}
+    .r-ch{width:44px;height:44px;border-radius:50%;background:var(--greenA);display:grid;place-items:center;margin:0 auto 8px;font-size:22px;color:var(--green)}
+    .r-t h2{font-size:18px;font-weight:800}.r-t p{font-size:13px;color:var(--txt2);margin-top:4px}
+    .r-bt{display:flex;flex-direction:column;gap:10px;padding:16px 20px;flex-shrink:0;background:var(--bg2);border-top:1px solid var(--brd)}
+
+    /* ═══ GALLERY ═══ */
+    .g-s{flex:1;overflow-y:auto;padding:4px}
+    .g-e{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:40px;gap:16px;color:var(--txt3)}
+    .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+    .g-th{aspect-ratio:1;background:var(--card);overflow:hidden;cursor:pointer}.g-th img{width:100%;height:100%;object-fit:cover;transition:opacity .15s}.g-th:active img{opacity:.6}
+
+    .g-det{display:none;flex-direction:column;height:100%;position:absolute;inset:0;background:var(--bg);z-index:20}.g-det.on{display:flex}
+    .g-det-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;flex-shrink:0}
+    .g-det-back{background:none;border:none;color:var(--blue);font-family:var(--sans);font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px}
+    .g-det-scroll{flex:1;overflow-y:auto}
+    .g-det-imgwrap{background:#000;cursor:pointer;position:relative}
+    .g-det-imgwrap img{width:100%;display:block}
+    .g-det-tap{position:absolute;bottom:12px;right:12px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:20px;backdrop-filter:blur(8px)}
+    .g-det-info{padding:16px}
+    .g-det-btns{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--brd);background:var(--bg2);flex-shrink:0}.g-det-btns .bt{flex:1}
+
+    /* Fullscreen zoom */
+    .g-fs{display:none;position:fixed;inset:0;background:#000;z-index:70;overflow:hidden}.g-fs.on{display:flex;flex-direction:column}
+    .g-fs-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent)}
+    .g-fs-x{background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;backdrop-filter:blur(12px);display:grid;place-items:center}
+    .g-fs-cnt{font-size:14px;font-weight:600;color:rgba(255,255,255,.5)}
+    .g-fs-wrap{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+    .g-fs-img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;will-change:transform}
+    .ph-fs{display:none;position:fixed;inset:0;background:#000;z-index:70;flex-direction:column}.ph-fs.on{display:flex}
+    .ph-fs-x{position:absolute;top:16px;left:20px;background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;backdrop-filter:blur(12px);display:grid;place-items:center;z-index:5}
+    .ph-fs-wrap{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+    .ph-fs-wrap img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;will-change:transform}
+
+    /* ═══ VERIFY ═══ */
+    .v-s{flex:1;overflow-y:auto;padding:20px}
+    .v-sec{margin-bottom:24px}
+    .v-tit{font-size:22px;font-weight:800;letter-spacing:-.3px;margin-bottom:8px}
+    .v-desc{font-size:14px;color:var(--txt2);line-height:1.7}
+    .sn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;margin-right:8px}
+    .inp{width:100%;padding:16px;background:var(--card);border:1px solid var(--brd);border-radius:var(--r);color:var(--txt);font-size:14px;font-weight:500;outline:none;margin-top:10px;transition:border-color .2s}.inp:focus{border-color:var(--blue)}.inp::placeholder{color:var(--txt3)}
+    .v-ev{display:none;margin-bottom:24px}.v-ev.on{display:block}
+    .v-ev-img{width:100%;max-height:240px;object-fit:contain;border-radius:var(--r);background:#000;margin-bottom:16px;cursor:pointer}
+    .dz{border:1px dashed var(--brd2);border-radius:var(--r);padding:32px 20px;text-align:center;cursor:pointer;position:relative;margin-top:12px;background:var(--card);transition:border-color .2s}.dz:active{border-color:var(--blue)}
+    .dz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .sf{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--brd);border-radius:var(--r);margin-top:10px}
+    .sf-i{flex:1;min-width:0}.sf-n{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-sz{font-size:12px;color:var(--txt3);font-weight:500}
+    .sf-x{background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;padding:4px 8px}
+    .vr{display:none;text-align:center;padding:28px 20px;margin-top:20px;border-radius:var(--r)}.vr.on{display:block}
+    .vr.mg{background:var(--greenA)}.vr.mm{background:var(--redA)}
+    .vr-i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-size:32px}
+    .vr-i.g{background:rgba(39,173,117,.15);color:var(--green)}.vr-i.r{background:rgba(223,59,59,.15);color:var(--red)}
+    .vr-t{font-size:22px;font-weight:800}.vr-t.g{color:var(--green)}.vr-t.r{color:var(--red)}
+    .vr-d{font-size:14px;color:var(--txt2);line-height:1.6;margin-top:8px}
+    .hb{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:14px;text-align:left;margin-top:16px}
+    .hr{margin-bottom:10px}.hr:last-child{margin-bottom:0}
+    .hl{font-size:11px;color:var(--txt3);font-weight:600;margin-bottom:4px}
+    .hv{font-size:11px;font-weight:500;word-break:break-all;line-height:1.5}.hv.g{color:var(--green)}.hv.r{color:var(--red)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="tst" id="tst"></div>
+  <div class="cnt">
+
+    <!-- ═══ CAMERA ═══ -->
+    <div class="pnl on" id="p0">
+      <div id="c0" class="c-hi">
+        <div class="c-hi-i"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <h2>Verify<em>Shot</em></h2>
+        <p>Направи снимка и получи криптографско доказателство, че е оригинална.</p>
+        <button class="bt b1" onclick="cStart()" style="max-width:300px">Open Camera</button>
+        <div class="srv" id="si"><div class="sd off" id="sD"></div><span>Connecting...</span></div>
+      </div>
+      <div id="c1" style="display:none;flex-direction:column;height:100%">
+        <div class="hdr abs"><div class="logo"><div class="lo-i"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="lo-t" style="color:#fff">Verify<span style="color:var(--blue)">Shot</span></div></div><div class="geo"><div class="geo-d" id="gD"></div><span id="gT">GPS...</span></div></div>
+        <div class="vf"><video id="vid" autoplay playsinline muted></video><canvas id="cnv"></canvas><div class="vf-c"><b></b></div><div class="vf-t" id="ts"></div></div>
+        <div class="c-ct"><button class="bsm" onclick="cFlip()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button><button class="bsh" onclick="cSnap()"></button><button class="bsm" onclick="cStop()" style="color:var(--red)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      </div>
+      <div id="c2" style="display:none;flex-direction:column;height:100%">
+        <div class="hdr solid"><div class="logo"><div class="lo-i"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="lo-t">Verify<span>Shot</span></div></div></div>
+        <div class="pv"><img id="pvI" alt=""><div class="pv-b" id="pvT"></div></div>
+        <div class="pv-a"><button class="bt b2" onclick="cRetake()">Retake</button><button class="bt b1" onclick="cUpload()">Seal Evidence</button></div>
+      </div>
+      <div id="c3" style="display:none;flex-direction:column;height:100%">
+        <div class="hdr solid"><div class="logo"><div class="lo-i"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="lo-t">Verify<span>Shot</span></div></div></div>
+        <div class="r-s">
+          <div class="r-t"><div class="r-ch"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Evidence Sealed</h2><p>Photo is protected with cryptographic proof</p></div>
+          <div class="cd"><div class="cd-h"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Certificate</div><div class="cd-b">
+            <div class="fl"><span class="fl-l">Evidence ID</span><span class="fl-v a" id="rId">—</span></div>
+            <div class="fl"><span class="fl-l">SHA-256</span><span class="fl-v" id="rH" style="font-size:10px">—</span><button class="cpb" onclick="cp('rH')">Copy</button></div>
+            <div class="fl"><span class="fl-l">Timestamp</span><span class="fl-v" id="rD">—</span></div>
+            <div class="fl"><span class="fl-l">Method</span><span class="fl-v" id="rM">—</span></div>
+            <div class="fl" id="rGF" style="display:none"><span class="fl-l">Location</span><span class="fl-v" id="rG">—</span></div>
+            <div class="fl" id="rBF"><span class="fl-l">Blockchain</span><span class="fl-v" id="rBC" style="font-size:11px"><span class="sp" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle"></span> Pending...</span></div>
+            <div class="fl" id="rTxF" style="display:none"><span class="fl-l">Tx Hash</span><span class="fl-v a" id="rTx" style="font-size:10px">—</span><button class="cpb" onclick="cp('rTx')">Copy</button></div>
+          </div></div>
+        </div>
+        <div class="r-bt"><button class="bt b3" onclick="savePhoto()">Save Photo</button><button class="bt b1" onclick="cShare()">Share Verify Link</button><button class="bt b2" onclick="cNew()">New Capture</button></div>
+        <span id="rU" style="display:none"></span>
+      </div>
+    </div>
+
+    <!-- ═══ GALLERY ═══ -->
+    <div class="pnl" id="p1">
+      <div class="hdr solid"><div class="logo"><div class="lo-i"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="lo-t">Verify<span>Shot</span></div></div></div>
+      <div id="gE" class="g-e"><div style="opacity:.15"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><p style="font-size:16px;font-weight:600;color:var(--txt2)">No evidence yet</p><p style="font-size:14px">Take a photo to get started</p></div>
+      <div class="g-s" id="gS" style="display:none"><div class="g-grid" id="gG"></div></div>
+      <div class="g-det" id="gDet">
+        <div class="g-det-top"><button class="g-det-back" onclick="gDetClose()">← Back</button><span style="font-size:13px;color:var(--txt3);font-weight:600" id="gDetCnt"></span></div>
+        <div class="g-det-scroll"><div class="g-det-imgwrap" onclick="gFsOpen()"><img id="gDetImg" alt=""><div class="g-det-tap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Zoom</div></div><div class="g-det-info" id="gDetInfo"></div></div>
+        <div class="g-det-btns"><button class="bt b3" onclick="gSave()">Save</button><button class="bt b1" onclick="gShare()">Share</button><button class="bt b3" onclick="gToVerify()">Verify</button></div>
+      </div>
+    </div>
+
+    <div class="g-fs" id="gFs"><div class="g-fs-top"><button class="g-fs-x" onclick="gFsClose()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div class="g-fs-cnt" id="gFsCnt"></div></div><div class="g-fs-wrap" id="gFsWrap"><img class="g-fs-img" id="gFsImg" alt=""></div></div>
+    <div class="ph-fs" id="phFs"><button class="ph-fs-x" onclick="phFsClose()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><div class="ph-fs-wrap" id="phFsWrap"><img id="phFsImg" alt=""></div></div>
+
+    <!-- ═══ VERIFY ═══ -->
+    <div class="pnl" id="p2">
+      <div class="hdr solid"><div class="logo"><div class="lo-i"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="lo-t">Verify<span>Shot</span></div></div></div>
+      <div class="v-s" id="vScr">
+        <div class="v-sec"><div class="v-tit">Verify Evidence</div><div class="v-desc">Enter the SHA-256 code from a certificate to view the original photo and verify a file's authenticity.</div></div>
+        <div class="v-sec">
+          <div style="font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:4px"><span class="sn">1</span>SHA-256 Code</div>
+          <input class="inp" id="vInp" placeholder="Paste SHA-256 hash..." autocomplete="off">
+          <button class="bt b1" style="margin-top:12px" onclick="vLoad()">Load Certificate</button>
+          <button class="bt b3" style="margin-top:8px" onclick="vCheckOnChain()">Check On-Chain</button>
+          <div class="vr" id="vOcR"></div>
+        </div>
+        <div class="v-ev" id="vEv">
+          <img class="v-ev-img" id="vEvImg" alt="" onclick="phFsOpen(this.src)">
+          <div class="cd" style="margin-bottom:16px"><div class="cd-h"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Certificate</div><div class="cd-b">
+            <div class="fl"><span class="fl-l">Evidence ID</span><span class="fl-v a" id="vEId">—</span></div>
+            <div class="fl"><span class="fl-l">SHA-256</span><span class="fl-v" id="vESha" style="font-size:10px">—</span></div>
+            <div class="fl"><span class="fl-l">Timestamp</span><span class="fl-v" id="vEDt">—</span></div>
+            <div class="fl"><span class="fl-l">Method</span><span class="fl-v" id="vEMt">—</span></div>
+            <div class="fl"><span class="fl-l">Size</span><span class="fl-v" id="vESz">—</span></div>
+            <div class="fl" id="vBF" style="display:none"><span class="fl-l">Blockchain</span><span class="fl-v" id="vBC" style="font-size:11px">—</span></div>
+            <div class="fl" id="vTxF" style="display:none"><span class="fl-l">Tx Hash</span><span class="fl-v a" id="vTx" style="font-size:10px">—</span></div>
+          </div></div>
+          <div style="font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:4px"><span class="sn">2</span>Upload File to Check</div>
+          <div class="dz" id="vDz"><input type="file" id="vFi" accept="image/*,video/*"><div style="margin-bottom:10px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--txt3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--txt2)">Select file</div><div style="font-size:12px;color:var(--txt3);margin-top:4px">Photo or video</div></div>
+          <div id="vSf" style="display:none" class="sf"><div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><div class="sf-i"><div class="sf-n" id="vFn">—</div><div class="sf-sz" id="vFs">—</div></div><button class="sf-x" onclick="vClr()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+          <button class="bt b1" style="margin-top:14px" id="vChk" onclick="vCheck()" disabled>Verify Authenticity</button>
+        </div>
+        <div class="vr" id="vR"><div class="vr-i" id="vrI">—</div><div class="vr-t" id="vrT">—</div><div class="vr-d" id="vrD">—</div><div class="hb"><div class="hr"><div class="hl">Original Hash</div><div class="hv" id="vrO">—</div></div><div class="hr"><div class="hl">Your File Hash</div><div class="hv" id="vrC">—</div></div></div><button class="bt b2" style="margin-top:14px" onclick="vReset()">New Check</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbar" id="tbar">
+    <button class="tb on" onclick="goTab(0)"><div class="tb-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><div class="tb-l">Capture</div></button>
+    <button class="tb" onclick="goTab(1)"><div class="tb-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><div class="tb-l">Gallery</div></button>
+    <button class="tb" onclick="goTab(2)"><div class="tb-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg></div><div class="tb-l">Verify</div></button>
+  </div>
+  <div class="ov" id="ov"><div class="sp"></div><div id="ovT" style="font-size:15px;font-weight:600;color:var(--txt2)">Processing...</div></div>
+</div>
+
+<script>
+const A=window.location.origin;
+let str=null,blb=null,fac='environment',geo=null,tsI=null,galItems=[],detIdx=0,vEvData=null,vF=null;
+const $=id=>document.getElementById(id);
+function msg(t,ok){const e=$('tst');e.textContent=t;e.className='tst sh '+(ok?'ok':'er');setTimeout(()=>e.className='tst',3e3)}
+function fB(b){if(!b)return'0 B';const k=1024,s=['B','KB','MB','GB'],i=Math.floor(Math.log(b)/Math.log(k));return(b/Math.pow(k,i)).toFixed(1)+' '+s[i]}
+function cp(id){navigator.clipboard.writeText($(id).textContent).then(()=>msg('Copied!',true))}
+function goTab(i){['p0','p1','p2'].forEach((p,j)=>$(p).classList[j===i?'add':'remove']('on'));document.querySelectorAll('.tb').forEach((t,j)=>t.classList[j===i?'add':'remove']('on'));if(i===1)gLoad()}
+window.addEventListener('load',()=>{fetch(A+'/api/evidence?limit=1').then(r=>{if(r.ok){$('sD').className='sd on';$('si').innerHTML='<div class="sd on"></div><span>Connected</span>'}else throw 0}).catch(()=>{$('si').innerHTML='<div class="sd off"></div><span>Offline</span>'})});
+
+function cSub(n){['c0','c1','c2','c3'].forEach((s,i)=>{$(s).style.display=i===n?'flex':'none'})}
+async function cStart(){try{str=await navigator.mediaDevices.getUserMedia({video:{facingMode:fac,width:{ideal:1920},height:{ideal:1080}},audio:false});$('vid').srcObject=str;await $('vid').play();cSub(1);camZoom=1;$('vid').style.transform='scale(1)';setupCamZoom();const e=$('ts');const u=()=>e.textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';u();tsI=setInterval(u,1e3);if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{geo={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};$('gD').classList.add('on');$('gT').textContent=geo.lat.toFixed(4)+', '+geo.lon.toFixed(4)},()=>{$('gT').textContent='No GPS';geo=null},{enableHighAccuracy:true,timeout:1e4})}catch(e){msg(e.name==='NotAllowedError'?'Camera blocked':'Error: '+e.message)}}
+function cStop(){if(str){str.getTracks().forEach(t=>t.stop());str=null}clearInterval(tsI);camZoom=1;$('vid').style.transform='scale(1)';cSub(0)}
+async function cFlip(){fac=fac==='environment'?'user':'environment';if(str)str.getTracks().forEach(t=>t.stop());await cStart()}
+function cSnap(){const v=$('vid'),c=$('cnv');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const f=document.createElement('div');f.className='fls';document.body.appendChild(f);setTimeout(()=>f.remove(),300);c.toBlob(b=>{blb=b;$('pvI').src=URL.createObjectURL(b);$('pvT').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';cSub(2)},'image/jpeg',.92)}
+function cRetake(){blb=null;cSub(1)}
+async function cUpload(){if(!blb)return;$('ovT').textContent='Sealing...';$('ov').classList.add('on');try{const fd=new FormData;fd.append('file',blb,'photo_'+Date.now()+'.jpg');fd.append('capture_method','live_web_capture');if(geo){fd.append('geo_lat',geo.lat);fd.append('geo_lon',geo.lon);fd.append('geo_accuracy',geo.accuracy)}const r=await fetch(A+'/api/evidence/photo',{method:'POST',body:fd});if(!r.ok)throw new Error(r.status);const d=await r.json();$('rId').textContent=d.id;$('rH').textContent=d.sha256;$('rD').textContent=(d.created_at_utc||'').replace('T',' ').slice(0,19);$('rM').textContent=d.certificate?.capture_method||'live_web_capture';$('rU').textContent=d.verify_url||'';if(d.certificate?.geo){$('rGF').style.display='';$('rG').textContent=d.certificate.geo.lat.toFixed(6)+', '+d.certificate.geo.lon.toFixed(6)}else $('rGF').style.display='none';$('ov').classList.remove('on');cSub(3);msg('Sealed!',true);pollBlockchain(d.id)}catch(e){$('ovT').textContent='Local hash...';try{const buf=await blb.arrayBuffer();const hb=await crypto.subtle.digest('SHA-256',buf);const sha=Array.from(new Uint8Array(hb)).map(b=>b.toString(16).padStart(2,'0')).join('');$('rId').textContent='local-'+Date.now();$('rH').textContent=sha;$('rD').textContent=new Date().toISOString().replace('T',' ').slice(0,19);$('rM').textContent='local';$('rU').textContent='';$('ov').classList.remove('on');cSub(3);msg('Offline mode')}catch(e2){$('ov').classList.remove('on');msg('Error: '+e2.message)}}if(str){str.getTracks().forEach(t=>t.stop());str=null}clearInterval(tsI)}
+function savePhoto(){if(!blb)return;const a=document.createElement('a');a.href=URL.createObjectURL(blb);a.download='verifyshot_'+Date.now()+'.jpg';a.click();msg('Photo saved!',true)}
+async function gSave(){const it=galItems[detIdx];if(!it)return;try{const r=await fetch(A+'/api/evidence/'+it.id+'/photo');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='verifyshot_'+it.id+'.jpg';a.click();msg('Photo saved!',true)}catch{msg('Save failed')}}
+async function cShare(){const u=$('rU').textContent;if(!u){msg('No link');return}if(navigator.share)try{await navigator.share({title:'VerifyShot Evidence',url:u})}catch{}else navigator.clipboard.writeText(u).then(()=>msg('Link copied!',true))}
+function cNew(){blb=null;geo=null;cStart()}
+
+async function gLoad(){try{const r=await fetch(A+'/api/evidence');if(!r.ok)throw 0;const d=await r.json();galItems=d.items||[];if(!galItems.length){$('gE').style.display='flex';$('gS').style.display='none';return}$('gE').style.display='none';$('gS').style.display='';const g=$('gG');g.innerHTML='';galItems.forEach((it,i)=>{const el=document.createElement('div');el.className='g-th';const img=document.createElement('img');img.src=A+'/api/evidence/'+it.id+'/photo';img.alt='';img.loading='lazy';img.onerror=()=>{el.remove()};el.appendChild(img);el.onclick=()=>gDetOpen(i);g.appendChild(el)})}catch{$('gE').style.display='flex';$('gS').style.display='none'}}
+async function gDetOpen(idx){detIdx=idx;const it=galItems[idx];$('gDet').classList.add('on');$('tbar').style.display='none';$('gDetCnt').textContent=(idx+1)+' / '+galItems.length;$('gDetImg').src=A+'/api/evidence/'+it.id+'/photo';$('gDetInfo').innerHTML='<div style="display:flex;justify-content:center;padding:20px"><div class="sp"></div></div>';try{const r=await fetch(A+'/api/evidence/'+it.id);if(!r.ok)throw 0;const d=await r.json();const txSafe=d.tx_hash&&/^0x[0-9a-fA-F]+$/.test(d.tx_hash)?d.tx_hash:'';const bcRow=d.blockchain_status==='confirmed'?`<div class="fl"><span class="fl-l">Blockchain</span><span class="fl-v" style="color:var(--green)">&#10003; Verified</span></div>`+(txSafe?`<div class="fl"><span class="fl-l">Tx Hash</span><span class="fl-v a" style="font-size:10px"><a href="https://snowtrace.io/tx/${encodeURIComponent(txSafe)}" target="_blank" style="color:var(--blue);text-decoration:none">${esc(txSafe.slice(0,10))}...${esc(txSafe.slice(-8))}</a></span></div>`:''):d.blockchain_status==='pending'?`<div class="fl"><span class="fl-l">Blockchain</span><span class="fl-v" style="color:var(--txt3)">Pending...</span></div>`:d.blockchain_status==='failed'?`<div class="fl"><span class="fl-l">Blockchain</span><span class="fl-v" style="color:var(--red)">Failed</span></div>`:'';$('gDetInfo').innerHTML=`<div class="cd"><div class="cd-h"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Certificate</div><div class="cd-b"><div class="fl"><span class="fl-l">Evidence ID</span><span class="fl-v a">${esc(d.id)}</span></div><div class="fl"><span class="fl-l">SHA-256</span><span class="fl-v" style="font-size:10px">${esc(d.sha256)}</span></div><div class="fl"><span class="fl-l">Timestamp</span><span class="fl-v">${esc((d.created_at_utc||'').replace('T',' ').slice(0,19))}</span></div><div class="fl"><span class="fl-l">Method</span><span class="fl-v">${esc(d.capture_method||'—')}</span></div><div class="fl"><span class="fl-l">Size</span><span class="fl-v">${fB(d.file_size_bytes)}</span></div>${bcRow}</div></div>`}catch{$('gDetInfo').innerHTML='<p style="color:var(--red);text-align:center">Error</p>'}}
+function gDetClose(){$('gDet').classList.remove('on');$('tbar').style.display='flex'}
+async function gShare(){const it=galItems[detIdx];if(!it)return;const u=A+'/verify/'+it.id;if(navigator.share)try{await navigator.share({title:'VerifyShot',url:u})}catch{}else navigator.clipboard.writeText(u).then(()=>msg('Link copied!',true))}
+function gToVerify(){const it=galItems[detIdx];if(!it)return;const id=it.id;gDetClose();goTab(2);fetch(A+'/api/evidence/'+id).then(r=>r.json()).then(d=>{$('vInp').value=d.sha256;vLoadBySha(d.sha256)})}
+
+let camZoom=1;
+function setupCamZoom(){const vf=document.querySelector('.vf');let sd=0,ss=1;vf.addEventListener('touchstart',e=>{if(e.touches.length===2){sd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);ss=camZoom}},{passive:true});vf.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);camZoom=Math.max(1,Math.min(5,ss*(d/sd)));const track=str&&str.getVideoTracks()[0];if(track){const caps=track.getCapabilities&&track.getCapabilities();if(caps&&caps.zoom){const z=Math.min(camZoom,caps.zoom.max);track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}}$('vid').style.transform=`scale(${camZoom})`}},{passive:true});vf.addEventListener('touchend',()=>{if(camZoom<=1.05){camZoom=1;$('vid').style.transform='scale(1)'}},{passive:true})}
+
+let zs=1,zx=0,zy=0,isPanning=false;
+function setupZoom(wid,iid){zs=1;zx=0;zy=0;const w=$(wid),img=$(iid);img.style.transform='translate(0px,0px) scale(1)';img.style.transition='transform .25s ease';w.style.overflow='hidden';let sd=0,ss=1,lastTap=0,sx=0,sy=0;
+function apply(a){img.style.transition=a?'transform .25s ease':'none';img.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`}
+function clamp(){if(zs<=1){zx=0;zy=0;return}const r=img.getBoundingClientRect(),wr=w.getBoundingClientRect(),mX=Math.max(0,(r.width-wr.width)/2),mY=Math.max(0,(r.height-wr.height)/2);zx=Math.max(-mX,Math.min(mX,zx));zy=Math.max(-mY,Math.min(mY,zy))}
+w.addEventListener('click',e=>{const n=Date.now();if(n-lastTap<300){e.preventDefault();if(zs>1.1){zs=1;zx=0;zy=0;apply(true)}else{const wr=w.getBoundingClientRect();zs=3;zx=-(e.clientX-wr.left-wr.width/2)*2;zy=-(e.clientY-wr.top-wr.height/2)*2;clamp();apply(true)}}lastTap=n});
+w.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();sd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);ss=zs;isPanning=false}else if(e.touches.length===1&&zs>1.1){isPanning=true;sx=e.touches[0].clientX-zx;sy=e.touches[0].clientY-zy}},{passive:false});
+w.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zs=Math.max(1,Math.min(6,ss*(d/sd)));clamp();apply(false)}else if(e.touches.length===1&&isPanning&&zs>1.1){e.preventDefault();zx=e.touches[0].clientX-sx;zy=e.touches[0].clientY-sy;clamp();apply(false)}},{passive:false});
+w.addEventListener('touchend',()=>{isPanning=false;if(zs<=1.05){zs=1;zx=0;zy=0;apply(true)}else{clamp();apply(true)}},{passive:true})}
+function gFsOpen(){$('gFs').classList.add('on');const it=galItems[detIdx];$('gFsImg').src=A+'/api/evidence/'+it.id+'/photo';$('gFsCnt').textContent=(detIdx+1)+' / '+galItems.length;setTimeout(()=>setupZoom('gFsWrap','gFsImg'),100)}
+function gFsClose(){$('gFs').classList.remove('on');$('gFsImg').style.transform='translate(0px,0px) scale(1)';zs=1;zx=0;zy=0}
+function phFsOpen(src){$('phFsImg').src=src;$('phFs').classList.add('on');setTimeout(()=>setupZoom('phFsWrap','phFsImg'),100)}
+function phFsClose(){$('phFs').classList.remove('on');$('phFsImg').style.transform='translate(0px,0px) scale(1)';zs=1;zx=0;zy=0}
+
+$('vFi').addEventListener('change',e=>{if(e.target.files[0])vSel(e.target.files[0])});
+$('vInp').addEventListener('input',()=>{$('vChk').disabled=true});
+async function vLoad(){const raw=$('vInp').value.trim();if(!raw){msg('Enter SHA-256');return}$('ovT').textContent='Searching...';$('ov').classList.add('on');try{const r=await fetch(A+'/api/evidence');if(!r.ok)throw 0;const d=await r.json();const f=(d.items||[]).find(it=>it.sha256===raw.toLowerCase());if(!f){$('ov').classList.remove('on');msg('Certificate not found');return}const r2=await fetch(A+'/api/evidence/'+f.id);const det=await r2.json();vEvData=det;$('vEvImg').src=A+'/api/evidence/'+f.id+'/photo';$('vEId').textContent=det.id;$('vESha').textContent=det.sha256;$('vEDt').textContent=(det.created_at_utc||'').replace('T',' ').slice(0,19);$('vEMt').textContent=det.capture_method||'—';$('vESz').textContent=fB(det.file_size_bytes);if(det.blockchain_status==='confirmed'){$('vBF').style.display='';$('vBC').innerHTML='';const sp=document.createElement('span');sp.style.color='var(--green)';sp.textContent='\u2713 Verified on Avalanche';$('vBC').appendChild(sp);if(det.tx_hash&&/^0x[0-9a-fA-F]+$/.test(det.tx_hash)){$('vTxF').style.display='';const a=document.createElement('a');a.href='https://snowtrace.io/tx/'+encodeURIComponent(det.tx_hash);a.target='_blank';a.style.cssText='color:var(--blue);text-decoration:none';a.textContent=det.tx_hash.slice(0,10)+'...'+det.tx_hash.slice(-8);$('vTx').textContent='';$('vTx').appendChild(a)}else{$('vTxF').style.display='none'}}else if(det.blockchain_status==='pending'){$('vBF').style.display='';$('vBC').textContent='Pending...';$('vTxF').style.display='none'}else if(det.blockchain_status==='failed'){$('vBF').style.display='';$('vBC').innerHTML='';const sp=document.createElement('span');sp.style.color='var(--red)';sp.textContent='\u2717 Failed';$('vBC').appendChild(sp);$('vTxF').style.display='none'}else{$('vBF').style.display='none';$('vTxF').style.display='none'}$('vEv').classList.add('on');$('ov').classList.remove('on');$('vScr').scrollTo({top:300,behavior:'smooth'})}catch{$('ov').classList.remove('on');msg('Error')}}
+function vLoadBySha(sha){$('vInp').value=sha;vLoad()}
+function vSel(f){vF=f;$('vFn').textContent=f.name;$('vFs').textContent=fB(f.size);$('vSf').style.display='flex';$('vDz').style.display='none';$('vChk').disabled=false}
+function vClr(){vF=null;$('vFi').value='';$('vSf').style.display='none';$('vDz').style.display='';$('vChk').disabled=true}
+async function vCheck(){if(!vF||!vEvData)return;$('ovT').textContent='Verifying...';$('ov').classList.add('on');try{const buf=await vF.arrayBuffer();const hb=await crypto.subtle.digest('SHA-256',buf);const comp=Array.from(new Uint8Array(hb)).map(b=>b.toString(16).padStart(2,'0')).join('');const ok=comp===vEvData.sha256;$('ov').classList.remove('on');const r=$('vR');r.classList.add('on');r.className='vr on '+(ok?'mg':'mm');$('vrI').className='vr-i '+(ok?'g':'r');$('vrI').innerHTML=ok?'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';$('vrT').className='vr-t '+(ok?'g':'r');$('vrT').textContent=ok?'Authentic':'Modified';$('vrD').textContent=ok?'This file matches the original. Not modified since capture.':'This file does NOT match. It has been modified or is a different file.';$('vrO').textContent=vEvData.sha256;$('vrO').className='hv g';$('vrC').textContent=comp;$('vrC').className=ok?'hv g':'hv r';$('vScr').scrollTo({top:9999,behavior:'smooth'})}catch(e){$('ov').classList.remove('on');msg('Error: '+e.message)}}
+function vReset(){$('vR').className='vr';$('vEv').classList.remove('on');vClr();$('vInp').value='';vEvData=null}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function pollBlockchain(id){let tries=0;const iv=setInterval(async()=>{tries++;if(tries>15){clearInterval(iv);return}try{const r=await fetch(A+'/api/evidence/'+id);if(!r.ok)return;const d=await r.json();if(d.blockchain_status==='confirmed'){clearInterval(iv);$('rBC').textContent='';const sp=document.createElement('span');sp.style.color='var(--green)';sp.textContent='\u2713 Verified on Avalanche';$('rBC').appendChild(sp);if(d.tx_hash&&/^0x[0-9a-fA-F]+$/.test(d.tx_hash)){$('rTxF').style.display='';const a=document.createElement('a');a.href='https://snowtrace.io/tx/'+encodeURIComponent(d.tx_hash);a.target='_blank';a.style.cssText='color:var(--blue);text-decoration:none';a.textContent=d.tx_hash.slice(0,10)+'...'+d.tx_hash.slice(-8);$('rTx').textContent='';$('rTx').appendChild(a)}msg('On-chain!',true)}else if(d.blockchain_status==='failed'){clearInterval(iv);$('rBC').textContent='';const sp=document.createElement('span');sp.style.color='var(--red)';sp.textContent='\u2717 Failed';$('rBC').appendChild(sp)}}catch{}},2e3)}
+
+async function vCheckOnChain(){const sha=$('vInp').value.trim();if(!sha||!/^[0-9a-fA-F]{64}$/.test(sha)){msg('Enter valid SHA-256');return}$('ovT').textContent='Checking blockchain...';$('ov').classList.add('on');try{const r=await fetch(A+'/api/evidence/verify-onchain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sha256:sha})});if(!r.ok)throw new Error('Service unavailable');const d=await r.json();$('ov').classList.remove('on');if(d.exists){const dt=new Date(d.timestamp*1000).toISOString().replace('T',' ').slice(0,19);msg('Found on blockchain!',true);$('vOcR').className='vr on mg';$('vOcR').innerHTML='<div class="vr-i g"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="vr-t g">On-Chain Verified</div><div class="vr-d">This hash was registered on Avalanche C-Chain at '+esc(dt)+' UTC</div><div class="hb"><div class="hr"><div class="hl">Registrant</div><div class="hv" style="font-size:10px">'+esc(d.registrant)+'</div></div></div>'}else{msg('Not found on blockchain');$('vOcR').className='vr on mm';$('vOcR').innerHTML='<div class="vr-i r"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div class="vr-t r">Not Found</div><div class="vr-d">This hash is not registered on the Avalanche blockchain.</div>'}}catch(e){$('ov').classList.remove('on');msg('Error: '+e.message)}}
+</script>
+</body>
+</html>

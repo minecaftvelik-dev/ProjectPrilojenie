@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06080e">
+  <meta name="description" content="VerifyShot Technical Whitepaper — Blockchain-anchored photo authentication for the post-AI era.">
+  <meta property="og:title" content="VerifyShot Whitepaper">
+  <meta property="og:description" content="Technical whitepaper on blockchain-anchored photo authentication.">
+  <title>VerifyShot — Whitepaper</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#06080e;--s1:#0c1018;--s2:#111827;--s3:#1a2236;
+      --brd:rgba(56,189,248,.12);--brd2:rgba(56,189,248,.06);
+      --txt:#e2e8f0;--txt2:#94a3b8;--dim:#475569;
+      --c1:#38bdf8;--c2:#0ea5e9;--c3:#06b6d4;
+      --cg:linear-gradient(135deg,#38bdf8,#06b6d4);
+      --glow:0 0 20px rgba(56,189,248,.15);
+      --green:#34d399;--red:#f43f5e;
+      --mono:'Share Tech Mono',monospace;--sans:'Chakra Petch',sans-serif;
+      --r:12px
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--txt);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.8}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(56,189,248,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+    a{color:var(--c1);text-decoration:none}a:hover{text-decoration:underline}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(6,8,14,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd)}
+    .nav-inner{max-width:900px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:9px}
+    .lo-i{width:30px;height:30px;border:1.5px solid var(--c1);border-radius:8px;display:grid;place-items:center;box-shadow:var(--glow)}
+    .lo-i::after{content:'';width:8px;height:8px;background:var(--c1);border-radius:50%;box-shadow:0 0 10px var(--c1)}
+    .lo-t{font-weight:700;font-size:16px;letter-spacing:1px;text-transform:uppercase}.lo-t span{color:var(--c1);text-shadow:0 0 12px rgba(56,189,248,.4)}
+    .nav-links{display:flex;gap:16px;align-items:center}
+    .nav-links a{font-size:13px;color:var(--txt2);font-weight:500;letter-spacing:.5px}
+    .nav-links a:hover{color:var(--c1)}
+
+    /* LAYOUT */
+    .layout{display:flex;max-width:900px;margin:0 auto;padding:80px 24px 40px;position:relative;z-index:1;gap:40px}
+    .toc{position:sticky;top:80px;width:220px;flex-shrink:0;align-self:flex-start;max-height:calc(100vh - 100px);overflow-y:auto}
+    .toc-title{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+    .toc a{display:block;font-size:12px;color:var(--txt2);padding:6px 0;border-left:2px solid var(--brd);padding-left:12px;transition:all .2s;text-decoration:none}
+    .toc a:hover,.toc a.active{color:var(--c1);border-color:var(--c1)}
+    .content{flex:1;min-width:0}
+    @media(max-width:768px){
+      .layout{flex-direction:column;gap:0}
+      .toc{position:relative;top:0;width:100%;margin-bottom:32px;padding:16px;background:var(--s1);border:1px solid var(--brd);border-radius:var(--r)}
+    }
+
+    /* CONTENT */
+    .content h1{font-size:32px;font-weight:700;letter-spacing:1px;margin-bottom:8px;line-height:1.3}
+    .content .subtitle{font-size:15px;color:var(--txt2);margin-bottom:40px}
+    .content h2{font-size:22px;font-weight:700;letter-spacing:.5px;margin:48px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--brd);color:var(--c1)}
+    .content h3{font-size:16px;font-weight:700;margin:24px 0 8px}
+    .content p{font-size:14px;color:var(--txt2);margin-bottom:16px;line-height:1.8}
+    .content ul,.content ol{font-size:14px;color:var(--txt2);margin:0 0 16px 20px;line-height:1.8}
+    .content li{margin-bottom:4px}
+    .content strong{color:var(--txt)}
+    .content code{font-family:var(--mono);font-size:12px;background:var(--s2);padding:2px 6px;border-radius:4px;border:1px solid var(--brd);color:var(--c1)}
+    .content pre{background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);padding:16px;margin:16px 0;overflow-x:auto}
+    .content pre code{background:none;border:none;padding:0;font-size:12px;color:var(--txt2);line-height:1.6}
+    .content blockquote{border-left:3px solid var(--c1);padding:12px 16px;margin:16px 0;background:rgba(56,189,248,.04);border-radius:0 var(--r) var(--r) 0;font-size:14px;color:var(--txt2)}
+    .content .diagram{background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);padding:24px;margin:24px 0;text-align:center;font-family:var(--mono);font-size:12px;color:var(--txt2);line-height:2}
+    .content .note{background:rgba(56,189,248,.05);border:1px solid rgba(56,189,248,.15);border-radius:var(--r);padding:16px;margin:16px 0;font-size:13px;color:var(--txt2)}
+    .content .note strong{color:var(--c1)}
+
+    /* FOOTER CTA */
+    .wp-cta{text-align:center;padding:48px 0;margin-top:48px;border-top:1px solid var(--brd)}
+    .wp-cta h3{font-size:20px;font-weight:700;margin-bottom:8px}
+    .wp-cta p{font-size:14px;color:var(--txt2);margin-bottom:20px}
+    .wp-cta .form{display:flex;gap:10px;max-width:400px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+    .wp-cta input{flex:1;min-width:200px;padding:12px 16px;background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);color:var(--c1);font-family:var(--mono);font-size:13px;outline:none}
+    .wp-cta input::placeholder{color:var(--dim)}
+    .wp-cta input:focus{border-color:var(--c1)}
+    .btn{font-family:var(--sans);font-weight:700;border:none;cursor:pointer;border-radius:var(--r);letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+    .btn-primary{background:var(--cg);color:var(--bg);font-size:12px;padding:12px 24px;box-shadow:var(--glow)}
+    .wp-success{display:none;font-family:var(--mono);font-size:14px;color:var(--green);margin-top:12px}
+
+    .toast{position:fixed;top:16px;left:16px;right:16px;padding:14px 18px;border-radius:var(--r);font-size:13px;font-weight:600;z-index:200;transform:translateY(-120%);transition:transform .3s;text-align:center;color:white;max-width:500px;margin:0 auto}
+    .toast.show{transform:translateY(0)}.toast.ok{background:rgba(52,211,153,.9);border:1px solid var(--green)}.toast.err{background:rgba(244,63,94,.9);border:1px solid var(--red)}
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/" style="text-decoration:none"><div class="logo"><div class="lo-i"></div><div class="lo-t">VERIFY<span>SHOT</span></div></div></a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/app">Try the App</a>
+    </div>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">Contents</div>
+    <a href="#abstract">Abstract</a>
+    <a href="#introduction">Introduction</a>
+    <a href="#problem">Problem Statement</a>
+    <a href="#architecture">Technical Architecture</a>
+    <a href="#security">Security Model</a>
+    <a href="#usecases">Use Cases</a>
+    <a href="#tokenomics">Tokenomics</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#team">Team</a>
+    <a href="#references">References</a>
+  </aside>
+
+  <main class="content">
+    <h1>VerifyShot Whitepaper</h1>
+    <p class="subtitle">Blockchain-Anchored Photo Authentication for the Post-AI Era &mdash; v1.0, March 2026</p>
+
+    <h2 id="abstract">Abstract</h2>
+    <p>The rapid advancement of generative AI has fundamentally undermined trust in digital photography. Tools capable of producing photorealistic images from text prompts are now freely available, making it impossible to distinguish authentic photographs from AI-generated fabrications through visual inspection alone.</p>
+    <p>VerifyShot addresses this crisis by providing a simple, browser-based workflow for creating cryptographic proof of photo authenticity. When a photo is captured through the VerifyShot application, a SHA-256 hash is computed and permanently registered on the Avalanche C-Chain blockchain. Any subsequent modification to the image — even a single pixel — produces a different hash, making tampering instantly detectable. The system requires no special hardware, no app installation, and operates at a cost of approximately $0.01 per seal with sub-2-second finality.</p>
+
+    <h2 id="introduction">Introduction</h2>
+    <p>In 2025, generative AI models produced an estimated 15 billion images — more than all photographs taken by humans in the entire 20th century. Models such as Midjourney, DALL-E, Stable Diffusion, and their open-source derivatives can generate photorealistic scenes, faces, and documents in seconds. The implications are profound and far-reaching.</p>
+    <p>For journalism, the bedrock assumption that photographs document reality has been shattered. Newsrooms now face the dual challenge of verifying their own visual content while defending against AI-generated misinformation designed to undermine factual reporting. Reuters, AP, and other major agencies have acknowledged that existing verification methods are insufficient.</p>
+    <p>In legal proceedings, digital photographs have long been accepted as evidence. But as courts become aware that any digital image can be fabricated with consumer tools, the evidentiary weight of photographs is declining. Attorneys increasingly challenge photographic evidence, and judges are establishing higher bars for digital image admissibility.</p>
+    <p>The insurance industry faces a parallel crisis. Fraudulent claims supported by AI-generated photographs of damage, injury, or loss are on the rise. The Coalition Against Insurance Fraud estimates that fraud costs the U.S. insurance industry over $80 billion annually, and generative AI is accelerating this trend.</p>
+    <p>Existing solutions — EXIF metadata, invisible watermarks, C2PA content credentials — each suffer from fundamental limitations. Metadata can be stripped or forged. Watermarks can be removed or added after the fact. Content credentials require hardware-level integration that excludes the vast majority of devices. What's needed is a solution that works with any camera, requires no special hardware, and produces evidence that is independently verifiable by anyone, anywhere, without trusting a central authority.</p>
+    <p>VerifyShot is that solution.</p>
+
+    <h2 id="problem">Problem Statement</h2>
+    <p>The core problem is one of <strong>provenance</strong>: given a digital photograph, how can anyone verify that it was captured by a real camera at a specific time, and that it has not been modified since capture?</p>
+    <h3>Why Existing Solutions Fail</h3>
+    <ul>
+      <li><strong>EXIF Metadata:</strong> Trivially stripped, modified, or forged using freely available tools. No cryptographic integrity guarantee.</li>
+      <li><strong>Invisible Watermarks:</strong> Can be removed through image processing, re-encoding, or screenshots. Can also be added to AI-generated images to create false provenance.</li>
+      <li><strong>C2PA / Content Credentials:</strong> Promising standard, but requires hardware manufacturer adoption. Currently supported only by a handful of high-end cameras. Does not cover smartphone cameras, which capture 90%+ of all photographs.</li>
+      <li><strong>Centralized Verification Services:</strong> Require trust in a single entity. Data can be altered, servers can be compromised, and companies can cease operations.</li>
+    </ul>
+    <p>Each of these approaches shares a common weakness: they rely on either easily-forged signals or centralized trust. VerifyShot eliminates both by anchoring verification to a public, immutable blockchain.</p>
+
+    <h2 id="architecture">Technical Architecture</h2>
+    <div class="diagram">
+      [ Camera/Browser ] → [ SHA-256 Hash ] → [ Smart Contract ] → [ Avalanche C-Chain ]<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+      [ PostgreSQL DB ]&nbsp;&nbsp;&nbsp;&nbsp;[ Certificate ]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ Permanent Record ]
+    </div>
+    <h3>Capture Flow</h3>
+    <ol>
+      <li><strong>Image Capture:</strong> The user opens VerifyShot in any modern browser and captures a photo directly through the web application using the device camera. The image is captured as a JPEG blob with timestamp and optional GPS coordinates.</li>
+      <li><strong>Hash Computation:</strong> The server computes a SHA-256 cryptographic hash of the raw image file. This hash uniquely identifies the file — any modification, no matter how small, produces a completely different hash.</li>
+      <li><strong>Blockchain Registration:</strong> The hash is submitted to the VerifyShot smart contract on Avalanche C-Chain via the <code>registerHash(bytes32)</code> function. The transaction records the hash, the registrant address, and the block timestamp immutably on-chain.</li>
+      <li><strong>Certificate Generation:</strong> A verification certificate is generated containing the evidence ID, SHA-256 hash, timestamp, capture method, and optional geolocation data. The certificate includes a shareable verification URL.</li>
+    </ol>
+
+    <h3>Smart Contract</h3>
+    <p>The VerifyShot smart contract is deployed at <a href="https://snowtrace.io/address/0x830df4C5941494a2862B1940Bf69245E967483F3" target="_blank" rel="noopener"><code>0x830df4C5941494a2862B1940Bf69245E967483F3</code></a> on Avalanche C-Chain (Chain ID 43114).</p>
+    <p>Key functions:</p>
+    <ul>
+      <li><code>registerHash(bytes32 hash)</code> — Records a hash on-chain with the sender's address and block timestamp. Reverts if the hash is already registered (preventing overwrites).</li>
+      <li><code>verifyHash(bytes32 hash)</code> — Returns whether a hash exists, the registration timestamp, and the registrant address. This is a view function (no gas cost for queries).</li>
+    </ul>
+
+    <h3>Why Avalanche</h3>
+    <ul>
+      <li><strong>Sub-2-second finality:</strong> Avalanche's consensus mechanism provides transaction finality in under 2 seconds, enabling near-instant proof generation.</li>
+      <li><strong>Low transaction cost:</strong> Hash registration costs approximately $0.01 in AVAX, making per-photo sealing economically viable at scale.</li>
+      <li><strong>EVM compatibility:</strong> Full Solidity support enables standard smart contract development, auditing, and tooling.</li>
+      <li><strong>Network reliability:</strong> Avalanche mainnet has maintained 100% uptime since launch, with over 1,400 validators securing the network.</li>
+    </ul>
+
+    <h3>Batch Registration</h3>
+    <p>For high-volume use cases, VerifyShot implements a background queue that batches multiple hash registrations into fewer transactions using a <code>registerBatch(bytes32[])</code> function. This reduces per-seal gas costs further and improves throughput.</p>
+
+    <h3>Technology Stack</h3>
+    <ul>
+      <li><strong>Backend:</strong> ASP.NET Core 8 (minimal API)</li>
+      <li><strong>Database:</strong> PostgreSQL with Entity Framework Core</li>
+      <li><strong>Blockchain:</strong> Avalanche C-Chain, Solidity smart contract</li>
+      <li><strong>Frontend:</strong> Single-file HTML/CSS/JS (no framework dependencies)</li>
+      <li><strong>Hashing:</strong> SHA-256 (NIST FIPS 180-4)</li>
+    </ul>
+
+    <h2 id="security">Security Model</h2>
+    <h3>What VerifyShot Proves</h3>
+    <ul>
+      <li>A specific file (identified by its SHA-256 hash) existed at the time it was registered on-chain.</li>
+      <li>The file has not been modified since registration (any change produces a different hash).</li>
+      <li>The registration timestamp is immutable and determined by the Avalanche blockchain consensus.</li>
+    </ul>
+
+    <h3>What VerifyShot Does Not Prove</h3>
+    <ul>
+      <li>That the content of the photo is accurate or truthful (a photo of a staged scene would still be "authentic").</li>
+      <li>The identity of the person who captured the photo (unless additional identity verification is layered on).</li>
+      <li>That the photo was not AI-generated <em>before</em> being sealed (though the live-capture workflow significantly mitigates this by requiring direct camera access).</li>
+    </ul>
+
+    <h3>Threat Model</h3>
+    <p><strong>Pre-capture attacks:</strong> An adversary could point the camera at a screen displaying an AI-generated image. VerifyShot mitigates this through the live-capture workflow (direct camera access, no file upload during sealing) and optional GPS metadata that can be cross-referenced.</p>
+    <p><strong>Post-capture attacks:</strong> Once sealed, the SHA-256 hash makes any modification detectable. An adversary cannot alter a sealed photo without the verification failing.</p>
+    <p><strong>Blockchain attacks:</strong> Altering a registered hash would require compromising the Avalanche C-Chain consensus, which would require control of a supermajority of the network's staked AVAX — an economically infeasible attack vector.</p>
+
+    <div class="note">
+      <strong>Important:</strong> VerifyShot is designed as one layer in a comprehensive evidence verification stack. It provides strong proof of <em>integrity</em> (the file hasn't changed) and <em>temporal existence</em> (it existed at time T), but should be combined with other verification methods for complete evidence chains in high-stakes scenarios.
+    </div>
+
+    <h2 id="usecases">Use Cases</h2>
+    <h3>Journalism</h3>
+    <p>Photojournalists capture images in the field using VerifyShot, creating an immutable record at the moment of capture. Editors can verify that published photos match their originals. News organizations can publish the verification hash alongside articles, allowing readers to independently confirm photo authenticity.</p>
+
+    <h3>Legal Evidence</h3>
+    <p>Law enforcement, attorneys, and investigators seal evidence photos at the point of collection. The blockchain timestamp and hash provide a chain of custody that is independent of any single organization's infrastructure. Courts can verify evidence integrity without relying on testimony about handling procedures.</p>
+
+    <h3>Insurance Claims</h3>
+    <p>Policyholders document damage using VerifyShot immediately after an incident. The timestamped, geolocated, blockchain-verified record provides strong evidence that damage documentation was created at the claimed time and location, significantly reducing fraudulent claims.</p>
+
+    <h3>Real Estate</h3>
+    <p>Property inspectors, appraisers, and agents seal inspection photos with timestamps and GPS coordinates. This creates an undeniable record of property condition at a specific date, valuable for transactions, disputes, and insurance purposes.</p>
+
+    <h2 id="tokenomics">Tokenomics</h2>
+    <div class="note">
+      <strong>Under Consideration:</strong> The following tokenomics framework is exploratory and subject to change based on community feedback, regulatory guidance, and market conditions.
+    </div>
+    <p>VerifyShot is evaluating the introduction of a utility token (working name: VSHOT) to align incentives across the ecosystem:</p>
+    <ul>
+      <li><strong>Sealing Fees:</strong> Token used to pay for hash registration, creating demand proportional to platform usage.</li>
+      <li><strong>Staking:</strong> Validator nodes that help verify cross-chain proofs stake tokens for network security.</li>
+      <li><strong>Governance:</strong> Token holders participate in protocol decisions — fee structures, supported chains, feature prioritization.</li>
+      <li><strong>Rewards:</strong> Early adopters and high-volume users earn token incentives for platform growth contributions.</li>
+    </ul>
+    <p>Any token launch would comply with applicable securities regulations and be preceded by comprehensive legal review.</p>
+
+    <h2 id="roadmap">Roadmap</h2>
+    <h3>Phase 1 — Q1 2026 (Complete)</h3>
+    <p>MVP launch with web-based photo capture, SHA-256 hashing, PostgreSQL storage, and Avalanche mainnet smart contract deployment. Full verification flow with shareable certificate URLs.</p>
+    <h3>Phase 2 — Q2 2026</h3>
+    <p>Native mobile applications for iOS and Android with offline-first architecture. Public REST API for third-party integrations. Waitlist launch and early access program for enterprise customers.</p>
+    <h3>Phase 3 — Q3 2026</h3>
+    <p>Video evidence support with frame-by-frame hashing. Developer SDK for embedding VerifyShot verification into third-party applications. Bulk verification tools for high-volume workflows.</p>
+    <h3>Phase 4 — Q4 2026</h3>
+    <p>Enterprise white-label solution with custom branding and SLA guarantees. Multi-chain deployment to Ethereum and Polygon for maximum accessibility. SOC 2 Type II compliance certification. Strategic partnership program with insurance, legal, and media organizations.</p>
+
+    <h2 id="team">Team</h2>
+    <!-- TODO: Add actual team members -->
+    <p>VerifyShot is built by a team with deep experience in cryptography, blockchain engineering, and digital evidence systems. Team details will be published prior to the seed round.</p>
+
+    <h2 id="references">References</h2>
+    <ol>
+      <li>NIST FIPS 180-4: Secure Hash Standard (SHS) — SHA-256 specification</li>
+      <li>Avalanche Platform Whitepaper — Consensus protocol and network architecture</li>
+      <li>C2PA (Coalition for Content Provenance and Authenticity) — Content Credentials standard</li>
+      <li>Coalition Against Insurance Fraud — Annual fraud cost estimates</li>
+      <li>Reuters Digital Journalism Report 2025 — Trust in visual media</li>
+      <li>Solidity Documentation — Smart contract development reference</li>
+    </ol>
+
+    <!-- CTA -->
+    <div class="wp-cta">
+      <h3>Stay Updated</h3>
+      <p>Join the waitlist for early access to VerifyShot's API and enterprise features.</p>
+      <div class="form" id="wpForm">
+        <input type="email" id="wpEmail" placeholder="your@email.com">
+        <button class="btn btn-primary" onclick="submitWaitlist()">Join Waitlist</button>
+      </div>
+      <div class="wp-success" id="wpSuccess"></div>
+      <p style="margin-top:16px"><a href="/">← Back to Home</a></p>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = window.location.origin;
+
+function toast(text, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.className = 'toast show ' + (ok ? 'ok' : 'err');
+  setTimeout(() => t.className = 'toast', 3500);
+}
+
+async function submitWaitlist() {
+  const input = document.getElementById('wpEmail');
+  const email = input.value.trim();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    toast('Please enter a valid email', false);
+    return;
+  }
+  try {
+    const r = await fetch(API + '/api/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, source: 'whitepaper' })
+    });
+    if (r.status === 429) { toast('Too many attempts.', false); return; }
+    const d = await r.json();
+    if (d.already_registered) { toast("You're already on the waitlist!", true); return; }
+    if (d.success) {
+      document.getElementById('wpForm').style.display = 'none';
+      const s = document.getElementById('wpSuccess');
+      s.style.display = 'block';
+      s.textContent = "You're #" + d.position + " on the waitlist!";
+      toast('Welcome!', true);
+    }
+  } catch { toast('Something went wrong.', false); }
+}
+
+// TOC active state
+const tocLinks = document.querySelectorAll('.toc a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(a => a.classList.remove('active'));
+      const active = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-80px 0px -60% 0px' });
+document.querySelectorAll('.content h2[id]').forEach(h => observer.observe(h));
+</script>
+</body>
+</html>

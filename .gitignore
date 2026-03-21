@@ -1,0 +1,23 @@
+# Sensitive config - DO NOT COMMIT
+api-dotnet/appsettings.json
+api-dotnet/appsettings.Development.json
+
+# Build output
+api-dotnet/bin/
+api-dotnet/obj/
+crypto-python/__pycache__/
+crypto-python/*.pyc
+crypto-python/.venv/
+crypto-python/venv/
+
+# IDE
+.vs/
+.vscode/
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

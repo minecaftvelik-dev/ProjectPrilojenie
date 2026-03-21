@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#06080e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>VerifyShot</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#06080e;--s1:#0c1018;--s2:#111827;--s3:#1a2236;
+      --brd:rgba(56,189,248,.12);--brd2:rgba(56,189,248,.06);
+      --txt:#e2e8f0;--txt2:#94a3b8;--dim:#475569;
+      --c1:#38bdf8;--c2:#0ea5e9;--c3:#06b6d4;
+      --cg:linear-gradient(135deg,#38bdf8,#06b6d4);
+      --cgv:linear-gradient(180deg,rgba(56,189,248,.08),transparent);
+      --glow:0 0 20px rgba(56,189,248,.15);
+      --glow2:0 0 40px rgba(56,189,248,.1);
+      --red:#f43f5e;--redG:rgba(244,63,94,.1);--green:#34d399;--greenG:rgba(52,211,153,.1);
+      --mono:'Share Tech Mono',monospace;--sans:'Chakra Petch',sans-serif;
+      --sab:env(safe-area-inset-bottom,0px);--r:12px
+    }
+    html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+
+    /* Subtle grid background */
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(56,189,248,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+    .app{display:flex;flex-direction:column;height:100dvh;position:relative;z-index:1}
+    .cnt{flex:1;overflow:hidden;position:relative}
+
+    /* ═══ TAB BAR ═══ */
+    .tbar{display:flex;background:rgba(12,16,24,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--brd);padding:4px 10px;padding-bottom:calc(4px + var(--sab));z-index:50;flex-shrink:0;gap:4px}
+    .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;cursor:pointer;border:none;background:none;color:var(--dim);font-family:var(--sans);border-radius:10px;transition:all .25s;position:relative}
+    .tb.on{color:var(--c1)}
+    .tb.on::before{content:'';position:absolute;top:-1px;left:20%;right:20%;height:2px;background:var(--cg);border-radius:2px;box-shadow:var(--glow)}
+    .tb-i{font-size:20px;line-height:1}.tb-l{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+
+    .pnl{display:none;flex-direction:column;height:100%;position:absolute;inset:0;overflow:hidden;background:var(--bg)}.pnl.on{display:flex}
+
+    /* ═══ COMMON ═══ */
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;flex-shrink:0}
+    .hdr.abs{position:absolute;top:0;left:0;right:0;z-index:10;background:linear-gradient(to bottom,rgba(6,8,14,.95),transparent)}
+    .hdr.gl{background:rgba(12,16,24,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--brd)}
+    .logo{display:flex;align-items:center;gap:9px}
+    .lo-i{width:30px;height:30px;border:1.5px solid var(--c1);border-radius:8px;display:grid;place-items:center;position:relative;box-shadow:var(--glow)}
+    .lo-i::after{content:'';width:8px;height:8px;background:var(--c1);border-radius:50%;box-shadow:0 0 10px var(--c1)}
+    .lo-t{font-weight:700;font-size:16px;letter-spacing:1px;text-transform:uppercase}.lo-t span{color:var(--c1);text-shadow:0 0 12px rgba(56,189,248,.4)}
+    .bdg{font-family:var(--mono);font-size:10px;color:var(--c1);background:rgba(56,189,248,.08);padding:5px 12px;border-radius:6px;border:1px solid var(--brd);letter-spacing:2px;text-shadow:0 0 8px rgba(56,189,248,.3)}
+
+    .bt{font-family:var(--sans);font-weight:600;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .2s;border-radius:var(--r);letter-spacing:.5px}.bt:active{transform:scale(.97)}
+    .b1{background:var(--cg);color:var(--bg);font-size:14px;padding:16px;width:100%;text-align:center;box-shadow:var(--glow);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+    .b1:active{box-shadow:0 0 30px rgba(56,189,248,.3)}
+    .b2{background:var(--s2);color:var(--txt);font-size:13px;padding:14px;width:100%;text-align:center;border:1px solid var(--brd)}
+    .b3{background:transparent;color:var(--c1);font-size:13px;padding:14px;width:100%;text-align:center;border:1px solid rgba(56,189,248,.3)}
+
+    .cd{background:rgba(17,24,39,.7);backdrop-filter:blur(12px);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden}
+    .cd-h{padding:13px 16px;border-bottom:1px solid var(--brd);font-family:var(--mono);font-size:11px;color:var(--c1);letter-spacing:2px;display:flex;align-items:center;gap:8px;text-shadow:0 0 8px rgba(56,189,248,.3)}
+    .cd-b{padding:14px 16px}
+    .fl{display:flex;flex-direction:column;gap:3px;padding:10px 0}.fl+.fl{border-top:1px solid var(--brd2)}
+    .fl-l{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+    .fl-v{font-family:var(--mono);font-size:12px;word-break:break-all;line-height:1.6;color:var(--txt2)}.fl-v.a{color:var(--c1);text-shadow:0 0 8px rgba(56,189,248,.2)}
+    .cpb{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;color:var(--c1);background:rgba(56,189,248,.08);border:1px solid var(--brd);padding:4px 10px;border-radius:6px;cursor:pointer;margin-top:6px;letter-spacing:1px}
+
+    .tst{position:fixed;top:16px;left:16px;right:16px;padding:14px 18px;border-radius:var(--r);font-size:13px;font-weight:600;z-index:200;transform:translateY(-120%);transition:transform .3s;text-align:center;color:white;letter-spacing:.5px;backdrop-filter:blur(12px)}
+    .tst.sh{transform:translateY(0)}.tst.ok{background:rgba(52,211,153,.9);border:1px solid var(--green)}.tst.er{background:rgba(244,63,94,.9);border:1px solid var(--red)}
+
+    .ov{position:fixed;inset:0;background:rgba(6,8,14,.94);display:none;flex-direction:column;justify-content:center;align-items:center;gap:24px;z-index:100;backdrop-filter:blur(20px)}.ov.on{display:flex}
+    .sp{width:44px;height:44px;border:2px solid rgba(56,189,248,.15);border-top-color:var(--c1);border-radius:50%;animation:spn .8s linear infinite;box-shadow:var(--glow)}@keyframes spn{to{transform:rotate(360deg)}}
+    .fls{position:fixed;inset:0;background:rgba(56,189,248,.3);z-index:50;opacity:0;pointer-events:none;animation:fl .3s ease-out}@keyframes fl{0%{opacity:.5}100%{opacity:0}}
+
+    /* ═══ CAMERA ═══ */
+    .c-hi{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px;gap:28px;background:radial-gradient(ellipse at 50% 40%,rgba(56,189,248,.04),transparent 70%)}
+    .c-hi-i{width:88px;height:88px;border:2px solid var(--c1);border-radius:22px;display:grid;place-items:center;box-shadow:var(--glow2);position:relative;animation:hiPulse 3s ease-in-out infinite}
+    @keyframes hiPulse{0%,100%{box-shadow:0 0 40px rgba(56,189,248,.1)}50%{box-shadow:0 0 60px rgba(56,189,248,.2)}}
+    .c-hi-i::before{content:'';position:absolute;inset:-6px;border:1px solid rgba(56,189,248,.1);border-radius:26px;animation:hiRing 3s ease-in-out infinite}
+    @keyframes hiRing{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:0;transform:scale(1.15)}}
+    .c-hi-i::after{content:'📸';font-size:36px}
+    .c-hi h2{font-size:30px;font-weight:700;letter-spacing:3px;text-transform:uppercase}.c-hi h2 em{font-style:normal;color:var(--c1);text-shadow:0 0 20px rgba(56,189,248,.4)}
+    .c-hi p{font-size:14px;color:var(--txt2);line-height:1.7;max-width:280px;letter-spacing:.3px}
+    .srv{font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;align-items:center;gap:7px;letter-spacing:1px}
+    .sd{width:7px;height:7px;border-radius:50%}.sd.on{background:var(--green);box-shadow:0 0 8px var(--green)}.sd.off{background:var(--red);box-shadow:0 0 8px var(--red)}
+
+    .vf{flex:1;position:relative;background:#000;overflow:hidden;touch-action:none}
+    .vf video{width:100%;height:100%;object-fit:cover;transform-origin:center;will-change:transform}.vf canvas{display:none}
+    .vf-c{position:absolute;inset:24px;pointer-events:none;z-index:5}
+    .vf-c::before,.vf-c::after,.vf-c b::before,.vf-c b::after{content:'';position:absolute;width:32px;height:32px;border-color:var(--c1);border-style:solid;border-width:0;opacity:.7}
+    .vf-c::before{top:0;left:0;border-top-width:2px;border-left-width:2px}.vf-c::after{top:0;right:0;border-top-width:2px;border-right-width:2px}
+    .vf-c b::before{bottom:0;left:0;border-bottom-width:2px;border-left-width:2px}.vf-c b::after{bottom:0;right:0;border-bottom-width:2px;border-right-width:2px}
+    /* Scan line */
+    .vf::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cg);opacity:.4;animation:scan 3s ease-in-out infinite;z-index:4;box-shadow:0 0 20px rgba(56,189,248,.3)}
+    @keyframes scan{0%{top:0}100%{top:100%}}
+    .vf-t{position:absolute;bottom:16px;left:16px;font-family:var(--mono);font-size:11px;color:var(--c1);background:rgba(0,0,0,.6);padding:5px 12px;border-radius:6px;z-index:5;backdrop-filter:blur(8px);border:1px solid var(--brd);letter-spacing:1px;text-shadow:0 0 8px rgba(56,189,248,.4)}
+    .geo{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--txt2);letter-spacing:1px}
+    .geo-d{width:6px;height:6px;border-radius:50%;background:var(--dim)}.geo-d.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+
+    .c-ct{background:rgba(12,16,24,.95);backdrop-filter:blur(20px);border-top:1px solid var(--brd);padding:20px;display:flex;justify-content:center;align-items:center;gap:28px;flex-shrink:0}
+    .bsh{width:72px;height:72px;border-radius:50%;background:transparent;border:3px solid var(--c1);position:relative;padding:0;cursor:pointer;box-shadow:var(--glow)}
+    .bsh::after{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--cg);transition:all .15s;box-shadow:inset 0 0 15px rgba(0,0,0,.3)}.bsh:active::after{inset:10px}
+    .bsm{width:46px;height:46px;border-radius:50%;background:var(--s2);border:1px solid var(--brd);display:grid;place-items:center;font-size:18px;cursor:pointer;color:var(--txt2)}
+
+    .pv{flex:1;background:#000;position:relative;overflow:hidden}.pv img{width:100%;height:100%;object-fit:contain}
+    .pv-b{position:absolute;top:68px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;background:rgba(0,0,0,.7);color:var(--c1);padding:6px 14px;border-radius:6px;border:1px solid var(--brd);white-space:nowrap;backdrop-filter:blur(8px);letter-spacing:1px}
+    .pv-a{display:flex;gap:10px;padding:16px 20px;background:rgba(12,16,24,.95);border-top:1px solid var(--brd);flex-shrink:0}.pv-a .bt{flex:1;padding:15px;font-size:13px}
+
+    .r-s{flex:1;overflow-y:auto;padding:20px;padding-top:8px;background:var(--cgv)}
+    .r-t{text-align:center;padding:24px 0}
+    .r-ch{width:60px;height:60px;border-radius:50%;border:2px solid var(--green);background:var(--greenG);display:grid;place-items:center;margin:0 auto 16px;font-size:26px;box-shadow:0 0 20px rgba(52,211,153,.2)}
+    .r-t h2{font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.r-t p{font-size:12px;color:var(--txt2);margin-top:5px;letter-spacing:.5px}
+    .r-bt{display:flex;flex-direction:column;gap:10px;padding:16px 20px;flex-shrink:0;border-top:1px solid var(--brd);background:rgba(12,16,24,.95)}
+
+    /* ═══ GALLERY ═══ */
+    .g-s{flex:1;overflow-y:auto;padding:12px}
+    .g-e{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:40px;gap:12px;color:var(--dim)}
+    .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-radius:var(--r);overflow:hidden}
+    .g-th{aspect-ratio:1;background:var(--s2);overflow:hidden;cursor:pointer;position:relative}.g-th img{width:100%;height:100%;object-fit:cover;transition:all .2s}.g-th:active img{opacity:.7;transform:scale(1.05)}
+    /* Subtle border glow on thumbs */
+    .g-th::after{content:'';position:absolute;inset:0;border:1px solid rgba(56,189,248,.08);pointer-events:none}
+
+    .g-det{display:none;flex-direction:column;height:100%;position:absolute;inset:0;background:var(--bg);z-index:20}.g-det.on{display:flex}
+    .g-det-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex-shrink:0;background:rgba(12,16,24,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd)}
+    .g-det-back{background:none;border:none;color:var(--c1);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;letter-spacing:.5px}
+    .g-det-scroll{flex:1;overflow-y:auto}
+    .g-det-imgwrap{background:#000;cursor:pointer;position:relative}
+    .g-det-imgwrap img{width:100%;display:block}
+    .g-det-tap{position:absolute;bottom:12px;right:12px;font-family:var(--mono);font-size:10px;color:var(--c1);background:rgba(0,0,0,.7);padding:5px 12px;border-radius:6px;backdrop-filter:blur(4px);border:1px solid var(--brd);letter-spacing:1px}
+    .g-det-info{padding:16px}
+    .g-det-btns{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--brd);background:rgba(12,16,24,.95);flex-shrink:0}.g-det-btns .bt{flex:1}
+
+    .g-fs{display:none;position:fixed;inset:0;background:#000;z-index:70;overflow:hidden}.g-fs.on{display:flex;flex-direction:column}
+    .g-fs-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent)}
+    .g-fs-x{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);color:white;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;backdrop-filter:blur(12px);display:grid;place-items:center}
+    .g-fs-cnt{font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.5);letter-spacing:2px}
+    .g-fs-wrap{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+    .g-fs-img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;will-change:transform}
+    .ph-fs{display:none;position:fixed;inset:0;background:#000;z-index:70;flex-direction:column}.ph-fs.on{display:flex}
+    .ph-fs-x{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);color:white;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;backdrop-filter:blur(12px);display:grid;place-items:center;z-index:5}
+    .ph-fs-wrap{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+    .ph-fs-wrap img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;will-change:transform}
+
+    /* ═══ VERIFY ═══ */
+    .v-s{flex:1;overflow-y:auto;padding:20px}
+    .v-sec{margin-bottom:20px}
+    .v-tit{font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+    .v-tit span{color:var(--c1);text-shadow:0 0 12px rgba(56,189,248,.3)}
+    .v-desc{font-size:13px;color:var(--txt2);line-height:1.7;letter-spacing:.3px}
+    .sn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--cg);color:var(--bg);font-size:11px;font-weight:700;margin-right:6px}
+    .inp{width:100%;padding:15px 16px;background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);color:var(--c1);font-family:var(--mono);font-size:12px;outline:none;margin-top:10px;transition:all .2s;letter-spacing:.5px}.inp:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(56,189,248,.1),var(--glow)}.inp::placeholder{color:var(--dim)}
+    .v-ev{display:none;margin-bottom:20px}.v-ev.on{display:block}
+    .v-ev-img{width:100%;max-height:220px;object-fit:contain;border-radius:var(--r);background:#000;margin-bottom:14px;cursor:pointer;border:1px solid var(--brd)}
+    .dz{border:1px dashed rgba(56,189,248,.25);border-radius:var(--r);padding:28px 20px;text-align:center;cursor:pointer;position:relative;margin-top:12px;background:rgba(56,189,248,.03);transition:all .2s}.dz:active{border-color:var(--c1);background:rgba(56,189,248,.08)}
+    .dz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .sf{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);margin-top:10px}
+    .sf-i{flex:1;min-width:0}.sf-n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-sz{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.5px}
+    .sf-x{background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;padding:4px 8px}
+    .vr{display:none;text-align:center;padding:28px 20px;margin-top:16px;border-radius:var(--r)}.vr.on{display:block}
+    .vr.mg{background:var(--greenG);border:1px solid rgba(52,211,153,.2)}.vr.mm{background:var(--redG);border:1px solid rgba(244,63,94,.2)}
+    .vr-i{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-size:36px}
+    .vr-i.g{border:2px solid var(--green);box-shadow:0 0 20px rgba(52,211,153,.2)}.vr-i.r{border:2px solid var(--red);box-shadow:0 0 20px rgba(244,63,94,.2)}
+    .vr-t{font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.vr-t.g{color:var(--green);text-shadow:0 0 12px rgba(52,211,153,.3)}.vr-t.r{color:var(--red);text-shadow:0 0 12px rgba(244,63,94,.3)}
+    .vr-d{font-size:12px;color:var(--txt2);line-height:1.7;margin-top:8px}
+    .hb{background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);padding:14px;text-align:left;margin-top:16px}
+    .hr{margin-bottom:10px}.hr:last-child{margin-bottom:0}
+    .hl{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+    .hv{font-family:var(--mono);font-size:10px;word-break:break-all;line-height:1.6}.hv.g{color:var(--green)}.hv.r{color:var(--red)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="tst" id="tst"></div>
+  <div class="cnt">
+    <div class="pnl on" id="p0">
+      <div id="c0" class="c-hi">
+        <div class="c-hi-i"></div>
+        <h2>VERIFY<em>SHOT</em></h2>
+        <p>Направи снимка и получи криптографско доказателство, че е оригинална и не е променяна.</p>
+        <button class="bt b1" onclick="cStart()" style="max-width:280px">ОТВОРИ КАМЕРАТА</button>
+        <div class="srv" id="si"><div class="sd off" id="sD"></div><span>CONNECTING...</span></div>
+      </div>
+      <div id="c1" style="display:none;flex-direction:column;height:100%">
+        <div class="hdr abs"><div class="logo"><div class="lo-i"></div><div class="lo-t">VERIFY<span>SHOT</span></div></div><div class="geo"><div class="geo-d" id="gD"></div><span id="gT">GPS...</span></div></div>
+        <div class="vf"><video id="vid" autoplay playsinline muted></video><canvas id="cnv"></canvas><div class="vf-c"><b></b></div><div class="vf-t" id="ts"></div></div>
+        <div class="c-ct"><button class="bsm" onclick="cFlip()">🔄</button><button class="bsh" onclick="cSnap()"></button><button class="bsm" onclick="cStop()" style="color:var(--red)">✕</button></div>
+      </div>
+      <div id="c2" style="display:none;flex-direction:column;height:100%">
+        <div class="hdr gl"><div class="logo"><div class="lo-i"></div><div class="lo-t">VERIFY<span>SHOT</span></div></div><div class="bdg">PREVIEW</div></div>
+        <div class="pv"><img id="pvI" alt=""><div class="pv-b" id="pvT"></div></div>
+        <div class="pv-a"><button class="bt b2" onclick="cRetake()">← ОТНОВО</button><button class="bt b1" onclick="cUpload()">🔐 ЗАПЕЧАТАЙ</button></div>
+      </div>
+      <div id="c3" style="display:none;flex-direction:column;height:100%">
+        <div class="hdr gl"><div class="logo"><div class="lo-i"></div><div class="lo-t">VERIFY<span>SHOT</span></div></div></div>
+        <div class="r-s">
+          <div class="r-t"><div class="r-ch">✓</div><h2>SEALED</h2><p>Снимката е защитена и записана</p></div>
+          <div class="cd"><div class="cd-h">🔐 CERTIFICATE</div><div class="cd-b">
+            <div class="fl"><span class="fl-l">EVIDENCE ID</span><span class="fl-v a" id="rId">—</span></div>
+            <div class="fl"><span class="fl-l">SHA-256</span><span class="fl-v" id="rH" style="font-size:10px">—</span><button class="cpb" onclick="cp('rH')">COPY</button></div>
+            <div class="fl"><span class="fl-l">TIMESTAMP UTC</span><span class="fl-v" id="rD">—</span></div>
+            <div class="fl"><span class="fl-l">METHOD</span><span class="fl-v" id="rM">—</span></div>
+            <div class="fl" id="rGF" style="display:none"><span class="fl-l">LOCATION</span><span class="fl-v" id="rG">—</span></div>
+            <div class="fl" id="rBF"><span class="fl-l">BLOCKCHAIN</span><span class="fl-v" id="rBC" style="font-size:11px"><span class="sp" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle"></span> Pending...</span></div>
+            <div class="fl" id="rTxF" style="display:none"><span class="fl-l">TX HASH</span><span class="fl-v a" id="rTx" style="font-size:10px">—</span><button class="cpb" onclick="cp('rTx')">COPY</button></div>
+          </div></div>
+        </div>
+        <div class="r-bt"><button class="bt b1" onclick="cShare()">📤 SHARE VERIFY LINK</button><button class="bt b2" onclick="cNew()">📸 NEW CAPTURE</button></div>
+        <span id="rU" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="pnl" id="p1">
+      <div class="hdr gl"><div class="logo"><div class="lo-i"></div><div class="lo-t">VERIFY<span>SHOT</span></div></div><div class="bdg">GALLERY</div></div>
+      <div id="gE" class="g-e"><div style="font-size:48px;opacity:.2">📷</div><p style="font-size:14px;font-weight:600;letter-spacing:1px">NO EVIDENCE YET</p><p style="font-size:12px">Capture a photo to begin</p></div>
+      <div class="g-s" id="gS" style="display:none"><div class="g-grid" id="gG"></div></div>
+      <div class="g-det" id="gDet">
+        <div class="g-det-top"><button class="g-det-back" onclick="gDetClose()">← BACK</button><div class="bdg" id="gDetCnt"></div></div>
+        <div class="g-det-scroll"><div class="g-det-imgwrap" onclick="gFsOpen()"><img id="gDetImg" alt=""><div class="g-det-tap">🔍 ZOOM</div></div><div class="g-det-info" id="gDetInfo"></div></div>
+        <div class="g-det-btns"><button class="bt b1" onclick="gShare()">📤 SHARE</button><button class="bt b3" onclick="gToVerify()">🔍 VERIFY</button></div>
+      </div>
+    </div>
+
+    <div class="g-fs" id="gFs"><div class="g-fs-top"><button class="g-fs-x" onclick="gFsClose()">✕</button><div class="g-fs-cnt" id="gFsCnt"></div></div><div class="g-fs-wrap" id="gFsWrap"><img class="g-fs-img" id="gFsImg" alt=""></div></div>
+    <div class="ph-fs" id="phFs"><button class="ph-fs-x" onclick="phFsClose()">✕</button><div class="ph-fs-wrap" id="phFsWrap"><img id="phFsImg" alt=""></div></div>
+
+    <div class="pnl" id="p2">
+      <div class="hdr gl"><div class="logo"><div class="lo-i"></div><div class="lo-t">VERIFY<span>SHOT</span></div></div><div class="bdg">VERIFY</div></div>
+      <div class="v-s" id="vScr">
+        <div class="v-sec"><div class="v-tit"><span>VERIFY</span> EVIDENCE</div><div class="v-desc">Въведи SHA-256 кода от сертификата за да видиш оригиналната снимка и да провериш файл.</div></div>
+        <div class="v-sec">
+          <div class="fl-l"><span class="sn">1</span>SHA-256 CODE</div>
+          <input class="inp" id="vInp" placeholder="paste SHA-256 hash here..." autocomplete="off">
+          <button class="bt b1" style="margin-top:12px" onclick="vLoad()">LOAD CERTIFICATE</button>
+          <button class="bt b3" style="margin-top:8px" onclick="vCheckOnChain()">⛓ CHECK ON-CHAIN</button>
+          <div class="vr" id="vOcR"></div>
+        </div>
+        <div class="v-ev" id="vEv">
+          <img class="v-ev-img" id="vEvImg" alt="" onclick="phFsOpen(this.src)">
+          <div class="cd" style="margin-bottom:16px"><div class="cd-h">🔐 CERTIFICATE</div><div class="cd-b">
+            <div class="fl"><span class="fl-l">EVIDENCE ID</span><span class="fl-v a" id="vEId">—</span></div>
+            <div class="fl"><span class="fl-l">SHA-256</span><span class="fl-v" id="vESha" style="font-size:10px">—</span></div>
+            <div class="fl"><span class="fl-l">TIMESTAMP</span><span class="fl-v" id="vEDt">—</span></div>
+            <div class="fl"><span class="fl-l">METHOD</span><span class="fl-v" id="vEMt">—</span></div>
+            <div class="fl"><span class="fl-l">SIZE</span><span class="fl-v" id="vESz">—</span></div>
+            <div class="fl" id="vBF" style="display:none"><span class="fl-l">BLOCKCHAIN</span><span class="fl-v" id="vBC" style="font-size:11px">—</span></div>
+            <div class="fl" id="vTxF" style="display:none"><span class="fl-l">TX HASH</span><span class="fl-v a" id="vTx" style="font-size:10px">—</span></div>
+          </div></div>
+          <div class="fl-l"><span class="sn">2</span>UPLOAD FILE TO CHECK</div>
+          <div class="dz" id="vDz"><input type="file" id="vFi" accept="image/*,video/*"><div style="font-size:32px;margin-bottom:8px">📁</div><div style="font-size:13px;font-weight:600;letter-spacing:.5px">SELECT FILE</div></div>
+          <div id="vSf" style="display:none" class="sf"><div style="font-size:22px">🖼️</div><div class="sf-i"><div class="sf-n" id="vFn">—</div><div class="sf-sz" id="vFs">—</div></div><button class="sf-x" onclick="vClr()">✕</button></div>
+          <button class="bt b1" style="margin-top:12px" id="vChk" onclick="vCheck()" disabled>🔍 VERIFY AUTHENTICITY</button>
+        </div>
+        <div class="vr" id="vR"><div class="vr-i" id="vrI">—</div><div class="vr-t" id="vrT">—</div><div class="vr-d" id="vrD">—</div><div class="hb"><div class="hr"><div class="hl">ORIGINAL HASH</div><div class="hv" id="vrO">—</div></div><div class="hr"><div class="hl">YOUR FILE HASH</div><div class="hv" id="vrC">—</div></div></div><button class="bt b2" style="margin-top:14px" onclick="vReset()">NEW CHECK</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbar" id="tbar">
+    <button class="tb on" onclick="goTab(0)"><div class="tb-i">📸</div><div class="tb-l">CAPTURE</div></button>
+    <button class="tb" onclick="goTab(1)"><div class="tb-i">🗂️</div><div class="tb-l">GALLERY</div></button>
+    <button class="tb" onclick="goTab(2)"><div class="tb-i">🔍</div><div class="tb-l">VERIFY</div></button>
+  </div>
+  <div class="ov" id="ov"><div class="sp"></div><div id="ovT" style="font-family:var(--mono);font-size:14px;color:var(--c1);letter-spacing:2px">PROCESSING...</div></div>
+</div>
+
+<script>
+const A=window.location.origin;
+let str=null,blb=null,fac='environment',geo=null,tsI=null,galItems=[],detIdx=0,vEvData=null,vF=null;
+const $=id=>document.getElementById(id);
+function msg(t,ok){const e=$('tst');e.textContent=t;e.className='tst sh '+(ok?'ok':'er');setTimeout(()=>e.className='tst',3e3)}
+function fB(b){if(!b)return'0 B';const k=1024,s=['B','KB','MB','GB'],i=Math.floor(Math.log(b)/Math.log(k));return(b/Math.pow(k,i)).toFixed(1)+' '+s[i]}
+function cp(id){navigator.clipboard.writeText($(id).textContent).then(()=>msg('Copied!',true))}
+function goTab(i){['p0','p1','p2'].forEach((p,j)=>$(p).classList[j===i?'add':'remove']('on'));document.querySelectorAll('.tb').forEach((t,j)=>t.classList[j===i?'add':'remove']('on'));if(i===1)gLoad()}
+window.addEventListener('load',()=>{fetch(A+'/api/evidence?limit=1').then(r=>{if(r.ok){$('sD').className='sd on';$('si').innerHTML='<div class="sd on"></div><span>ONLINE</span>'}else throw 0}).catch(()=>{$('si').innerHTML='<div class="sd off"></div><span>OFFLINE</span>'})});
+
+function cSub(n){['c0','c1','c2','c3'].forEach((s,i)=>{$(s).style.display=i===n?'flex':'none'})}
+async function cStart(){try{str=await navigator.mediaDevices.getUserMedia({video:{facingMode:fac,width:{ideal:1920},height:{ideal:1080}},audio:false});$('vid').srcObject=str;await $('vid').play();cSub(1);camZoom=1;$('vid').style.transform='scale(1)';setupCamZoom();const e=$('ts');const u=()=>e.textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';u();tsI=setInterval(u,1e3);if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{geo={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};$('gD').classList.add('on');$('gT').textContent=geo.lat.toFixed(4)+', '+geo.lon.toFixed(4)},()=>{$('gT').textContent='NO GPS';geo=null},{enableHighAccuracy:true,timeout:1e4})}catch(e){msg(e.name==='NotAllowedError'?'Camera blocked':'Error: '+e.message)}}
+function cStop(){if(str){str.getTracks().forEach(t=>t.stop());str=null}clearInterval(tsI);camZoom=1;$('vid').style.transform='scale(1)';cSub(0)}
+async function cFlip(){fac=fac==='environment'?'user':'environment';if(str)str.getTracks().forEach(t=>t.stop());await cStart()}
+function cSnap(){const v=$('vid'),c=$('cnv');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const f=document.createElement('div');f.className='fls';document.body.appendChild(f);setTimeout(()=>f.remove(),300);c.toBlob(b=>{blb=b;$('pvI').src=URL.createObjectURL(b);$('pvT').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';cSub(2)},'image/jpeg',.92)}
+function cRetake(){blb=null;cSub(1)}
+async function cUpload(){if(!blb)return;$('ovT').textContent='SEALING...';$('ov').classList.add('on');try{const fd=new FormData;fd.append('file',blb,'photo_'+Date.now()+'.jpg');fd.append('capture_method','live_web_capture');if(geo){fd.append('geo_lat',geo.lat);fd.append('geo_lon',geo.lon);fd.append('geo_accuracy',geo.accuracy)}const r=await fetch(A+'/api/evidence/photo',{method:'POST',body:fd});if(!r.ok)throw new Error(r.status);const d=await r.json();$('rId').textContent=d.id;$('rH').textContent=d.sha256;$('rD').textContent=(d.created_at_utc||'').replace('T',' ').slice(0,19);$('rM').textContent=d.certificate?.capture_method||'live_web_capture';$('rU').textContent=d.verify_url||'';if(d.certificate?.geo){$('rGF').style.display='';$('rG').textContent=d.certificate.geo.lat.toFixed(6)+', '+d.certificate.geo.lon.toFixed(6)}else $('rGF').style.display='none';$('ov').classList.remove('on');cSub(3);msg('Sealed!',true);pollBlockchain(d.id)}catch(e){$('ovT').textContent='LOCAL HASH...';try{const buf=await blb.arrayBuffer();const hb=await crypto.subtle.digest('SHA-256',buf);const sha=Array.from(new Uint8Array(hb)).map(b=>b.toString(16).padStart(2,'0')).join('');$('rId').textContent='local-'+Date.now();$('rH').textContent=sha;$('rD').textContent=new Date().toISOString().replace('T',' ').slice(0,19);$('rM').textContent='local';$('rU').textContent='';$('ov').classList.remove('on');cSub(3);msg('Offline mode')}catch(e2){$('ov').classList.remove('on');msg('Error: '+e2.message)}}if(str){str.getTracks().forEach(t=>t.stop());str=null}clearInterval(tsI)}
+async function cShare(){const u=$('rU').textContent;if(!u){msg('No link');return}if(navigator.share)try{await navigator.share({title:'VerifyShot Evidence',url:u})}catch{}else navigator.clipboard.writeText(u).then(()=>msg('Link copied!',true))}
+function cNew(){blb=null;geo=null;cStart()}
+
+async function gLoad(){try{const r=await fetch(A+'/api/evidence');if(!r.ok)throw 0;const d=await r.json();galItems=d.items||[];if(!galItems.length){$('gE').style.display='flex';$('gS').style.display='none';return}$('gE').style.display='none';$('gS').style.display='';const g=$('gG');g.innerHTML='';galItems.forEach((it,i)=>{const el=document.createElement('div');el.className='g-th';const img=document.createElement('img');img.src=A+'/api/evidence/'+it.id+'/photo';img.alt='';img.loading='lazy';img.onerror=()=>{el.remove()};el.appendChild(img);el.onclick=()=>gDetOpen(i);g.appendChild(el)})}catch{$('gE').style.display='flex';$('gS').style.display='none'}}
+async function gDetOpen(idx){detIdx=idx;const it=galItems[idx];$('gDet').classList.add('on');$('tbar').style.display='none';$('gDetCnt').textContent=(idx+1)+' / '+galItems.length;$('gDetImg').src=A+'/api/evidence/'+it.id+'/photo';$('gDetInfo').innerHTML='<div style="display:flex;justify-content:center;padding:20px"><div class="sp"></div></div>';try{const r=await fetch(A+'/api/evidence/'+it.id);if(!r.ok)throw 0;const d=await r.json();const txSafe=d.tx_hash&&/^0x[0-9a-fA-F]+$/.test(d.tx_hash)?d.tx_hash:'';const bcRow=d.blockchain_status==='confirmed'?`<div class="fl"><span class="fl-l">BLOCKCHAIN</span><span class="fl-v" style="color:var(--green)">\u2713 Verified</span></div>`+(txSafe?`<div class="fl"><span class="fl-l">TX HASH</span><span class="fl-v a" style="font-size:10px"><a href="https://snowtrace.io/tx/${encodeURIComponent(txSafe)}" target="_blank" style="color:var(--c1);text-decoration:none;text-shadow:0 0 8px rgba(56,189,248,.3)">${esc(txSafe.slice(0,10))}...${esc(txSafe.slice(-8))}</a></span></div>`:''):d.blockchain_status==='pending'?`<div class="fl"><span class="fl-l">BLOCKCHAIN</span><span class="fl-v" style="color:var(--dim)">Pending...</span></div>`:d.blockchain_status==='failed'?`<div class="fl"><span class="fl-l">BLOCKCHAIN</span><span class="fl-v" style="color:var(--red)">\u2717 Failed</span></div>`:'';$('gDetInfo').innerHTML=`<div class="cd"><div class="cd-h">🔐 CERTIFICATE</div><div class="cd-b"><div class="fl"><span class="fl-l">EVIDENCE ID</span><span class="fl-v a">${esc(d.id)}</span></div><div class="fl"><span class="fl-l">SHA-256</span><span class="fl-v" style="font-size:10px">${esc(d.sha256)}</span></div><div class="fl"><span class="fl-l">TIMESTAMP</span><span class="fl-v">${esc((d.created_at_utc||'').replace('T',' ').slice(0,19))}</span></div><div class="fl"><span class="fl-l">METHOD</span><span class="fl-v">${esc(d.capture_method||'—')}</span></div><div class="fl"><span class="fl-l">SIZE</span><span class="fl-v">${fB(d.file_size_bytes)}</span></div>${bcRow}</div></div>`}catch{$('gDetInfo').innerHTML='<p style="color:var(--red);text-align:center">Error</p>'}}
+function gDetClose(){$('gDet').classList.remove('on');$('tbar').style.display='flex'}
+async function gShare(){const it=galItems[detIdx];if(!it)return;const u=A+'/verify/'+it.id;if(navigator.share)try{await navigator.share({title:'VerifyShot',url:u})}catch{}else navigator.clipboard.writeText(u).then(()=>msg('Link copied!',true))}
+function gToVerify(){const it=galItems[detIdx];if(!it)return;const id=it.id;gDetClose();goTab(2);fetch(A+'/api/evidence/'+id).then(r=>r.json()).then(d=>{$('vInp').value=d.sha256;vLoadBySha(d.sha256)})}
+
+// Camera pinch zoom
+let camZoom=1;
+function setupCamZoom(){
+  const vf=document.querySelector('.vf');
+  let sd=0,ss=1;
+  vf.addEventListener('touchstart',e=>{if(e.touches.length===2){sd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);ss=camZoom}},{passive:true});
+  vf.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);camZoom=Math.max(1,Math.min(5,ss*(d/sd)));
+  // Try native zoom first
+  const track=str&&str.getVideoTracks()[0];if(track){const caps=track.getCapabilities&&track.getCapabilities();if(caps&&caps.zoom){const z=Math.min(camZoom,caps.zoom.max);track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}}
+  // CSS fallback
+  $('vid').style.transform=`scale(${camZoom})`;$('vid').style.transformOrigin='center'}},{passive:true});
+  vf.addEventListener('touchend',()=>{if(camZoom<=1.05){camZoom=1;$('vid').style.transform='scale(1)'}},{passive:true});
+}
+
+// Gallery & Verify fullscreen zoom - smooth, like native gallery
+let zs=1,zx=0,zy=0,isPanning=false;
+function setupZoom(wid,iid){
+  zs=1;zx=0;zy=0;
+  const w=$(wid),img=$(iid);
+  img.style.transform='translate(0px,0px) scale(1)';
+  img.style.transition='transform .25s ease';
+  w.style.overflow='hidden';
+  let sd=0,ss=1,lastTap=0,sx=0,sy=0,px=0,py=0;
+
+  function apply(anim){img.style.transition=anim?'transform .25s ease':'none';img.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`}
+  function clamp(){if(zs<=1){zx=0;zy=0;return}const r=img.getBoundingClientRect();const wr=w.getBoundingClientRect();const mX=Math.max(0,(r.width-wr.width)/2);const mY=Math.max(0,(r.height-wr.height)/2);zx=Math.max(-mX,Math.min(mX,zx));zy=Math.max(-mY,Math.min(mY,zy))}
+
+  // Double tap
+  w.addEventListener('click',e=>{
+    const now=Date.now();
+    if(now-lastTap<300){
+      e.preventDefault();
+      if(zs>1.1){zs=1;zx=0;zy=0;apply(true)}
+      else{
+        const wr=w.getBoundingClientRect();
+        const tx=(e.clientX-wr.left-wr.width/2);
+        const ty=(e.clientY-wr.top-wr.height/2);
+        zs=3;zx=-tx*2;zy=-ty*2;clamp();apply(true)
+      }
+    }
+    lastTap=now;
+  });
+
+  // Pinch zoom
+  w.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){
+      e.preventDefault();
+      sd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      ss=zs;isPanning=false;
+    } else if(e.touches.length===1&&zs>1.1){
+      isPanning=true;sx=e.touches[0].clientX-zx;sy=e.touches[0].clientY-zy;
+    }
+  },{passive:false});
+
+  w.addEventListener('touchmove',e=>{
+    if(e.touches.length===2){
+      e.preventDefault();
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      zs=Math.max(1,Math.min(6,ss*(d/sd)));
+      clamp();apply(false);
+    } else if(e.touches.length===1&&isPanning&&zs>1.1){
+      e.preventDefault();
+      zx=e.touches[0].clientX-sx;zy=e.touches[0].clientY-sy;
+      clamp();apply(false);
+    }
+  },{passive:false});
+
+  w.addEventListener('touchend',e=>{
+    isPanning=false;
+    if(zs<=1.05){zs=1;zx=0;zy=0;apply(true)}
+    else{clamp();apply(true)}
+  },{passive:true});
+}
+function gFsOpen(){$('gFs').classList.add('on');const it=galItems[detIdx];$('gFsImg').src=A+'/api/evidence/'+it.id+'/photo';$('gFsCnt').textContent=(detIdx+1)+' / '+galItems.length;setTimeout(()=>setupZoom('gFsWrap','gFsImg'),100)}
+function gFsClose(){$('gFs').classList.remove('on');$('gFsImg').style.transform='translate(0px,0px) scale(1)';zs=1;zx=0;zy=0}
+function phFsOpen(src){$('phFsImg').src=src;$('phFs').classList.add('on');setTimeout(()=>setupZoom('phFsWrap','phFsImg'),100)}
+function phFsClose(){$('phFs').classList.remove('on');$('phFsImg').style.transform='translate(0px,0px) scale(1)';zs=1;zx=0;zy=0}
+
+$('vFi').addEventListener('change',e=>{if(e.target.files[0])vSel(e.target.files[0])});
+$('vInp').addEventListener('input',()=>{$('vChk').disabled=true});
+async function vLoad(){const raw=$('vInp').value.trim();if(!raw){msg('Enter SHA-256');return}$('ovT').textContent='SEARCHING...';$('ov').classList.add('on');try{const r=await fetch(A+'/api/evidence');if(!r.ok)throw 0;const d=await r.json();const f=(d.items||[]).find(it=>it.sha256===raw.toLowerCase());if(!f){$('ov').classList.remove('on');msg('Certificate not found');return}const r2=await fetch(A+'/api/evidence/'+f.id);const det=await r2.json();vEvData=det;$('vEvImg').src=A+'/api/evidence/'+f.id+'/photo';$('vEId').textContent=det.id;$('vESha').textContent=det.sha256;$('vEDt').textContent=(det.created_at_utc||'').replace('T',' ').slice(0,19);$('vEMt').textContent=det.capture_method||'—';$('vESz').textContent=fB(det.file_size_bytes);showBcVerify(det,$('vBF'),$('vTx'),$('vTxF'));$('vEv').classList.add('on');$('ov').classList.remove('on');$('vScr').scrollTo({top:300,behavior:'smooth'})}catch{$('ov').classList.remove('on');msg('Error')}}
+function vLoadBySha(sha){$('vInp').value=sha;vLoad()}
+function vSel(f){vF=f;$('vFn').textContent=f.name;$('vFs').textContent=fB(f.size);$('vSf').style.display='flex';$('vDz').style.display='none';$('vChk').disabled=false}
+function vClr(){vF=null;$('vFi').value='';$('vSf').style.display='none';$('vDz').style.display='';$('vChk').disabled=true}
+async function vCheck(){if(!vF||!vEvData)return;$('ovT').textContent='VERIFYING...';$('ov').classList.add('on');try{const buf=await vF.arrayBuffer();const hb=await crypto.subtle.digest('SHA-256',buf);const comp=Array.from(new Uint8Array(hb)).map(b=>b.toString(16).padStart(2,'0')).join('');const ok=comp===vEvData.sha256;$('ov').classList.remove('on');const r=$('vR');r.classList.add('on');r.className='vr on '+(ok?'mg':'mm');$('vrI').className='vr-i '+(ok?'g':'r');$('vrI').textContent=ok?'✓':'✕';$('vrT').className='vr-t '+(ok?'g':'r');$('vrT').textContent=ok?'AUTHENTIC':'MODIFIED';$('vrD').textContent=ok?'File matches the original. Not modified since capture.':'File does NOT match. Modified or different file.';$('vrO').textContent=vEvData.sha256;$('vrO').className='hv g';$('vrC').textContent=comp;$('vrC').className=ok?'hv g':'hv r';$('vScr').scrollTo({top:9999,behavior:'smooth'})}catch(e){$('ov').classList.remove('on');msg('Error: '+e.message)}}
+function vReset(){$('vR').className='vr';$('vEv').classList.remove('on');vClr();$('vInp').value='';vEvData=null;$('vOcR').className='vr';$('vOcR').innerHTML=''}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function pollBlockchain(id){let tries=0;const iv=setInterval(async()=>{tries++;if(tries>15){clearInterval(iv);return}try{const r=await fetch(A+'/api/evidence/'+id);if(!r.ok)return;const d=await r.json();if(d.blockchain_status==='confirmed'){clearInterval(iv);$('rBC').textContent='';const sp=document.createElement('span');sp.style.color='var(--green)';sp.textContent='\u2713 Verified on Avalanche';$('rBC').appendChild(sp);if(d.tx_hash&&/^0x[0-9a-fA-F]+$/.test(d.tx_hash)){$('rTxF').style.display='';const a=document.createElement('a');a.href='https://snowtrace.io/tx/'+encodeURIComponent(d.tx_hash);a.target='_blank';a.style.cssText='color:var(--c1);text-decoration:none;text-shadow:0 0 8px rgba(56,189,248,.3)';a.textContent=d.tx_hash.slice(0,10)+'...'+d.tx_hash.slice(-8);$('rTx').textContent='';$('rTx').appendChild(a)}msg('On-chain!',true)}else if(d.blockchain_status==='failed'){clearInterval(iv);$('rBC').textContent='';const sp=document.createElement('span');sp.style.color='var(--red)';sp.textContent='\u2717 Failed';$('rBC').appendChild(sp)}}catch{}},2e3)}
+function showBcVerify(det,bcEl,txEl,txFEl){if(det.blockchain_status==='confirmed'){bcEl.style.display='';bcEl.querySelector('.fl-v').textContent='';const sp=document.createElement('span');sp.style.color='var(--green)';sp.textContent='\u2713 Verified on Avalanche';bcEl.querySelector('.fl-v').appendChild(sp);if(det.tx_hash&&/^0x[0-9a-fA-F]+$/.test(det.tx_hash)){txFEl.style.display='';const a=document.createElement('a');a.href='https://snowtrace.io/tx/'+encodeURIComponent(det.tx_hash);a.target='_blank';a.style.cssText='color:var(--c1);text-decoration:none;text-shadow:0 0 8px rgba(56,189,248,.3)';a.textContent=det.tx_hash.slice(0,10)+'...'+det.tx_hash.slice(-8);txEl.textContent='';txEl.appendChild(a)}else{txFEl.style.display='none'}}else if(det.blockchain_status==='pending'){bcEl.style.display='';bcEl.querySelector('.fl-v').textContent='Pending...';txFEl.style.display='none'}else if(det.blockchain_status==='failed'){bcEl.style.display='';bcEl.querySelector('.fl-v').textContent='';const sp=document.createElement('span');sp.style.color='var(--red)';sp.textContent='\u2717 Failed';bcEl.querySelector('.fl-v').appendChild(sp);txFEl.style.display='none'}else{bcEl.style.display='none';txFEl.style.display='none'}}
+async function vCheckOnChain(){const sha=$('vInp').value.trim();if(!sha||!/^[0-9a-fA-F]{64}$/.test(sha)){msg('Enter valid SHA-256');return}$('ovT').textContent='CHECKING BLOCKCHAIN...';$('ov').classList.add('on');try{const r=await fetch(A+'/api/evidence/verify-onchain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sha256:sha})});if(!r.ok)throw new Error('Service unavailable');const d=await r.json();$('ov').classList.remove('on');if(d.exists){const dt=new Date(d.timestamp*1000).toISOString().replace('T',' ').slice(0,19);msg('Found on blockchain!',true);$('vOcR').className='vr on mg';$('vOcR').innerHTML='<div class="vr-i g">\u2713</div><div class="vr-t g">ON-CHAIN VERIFIED</div><div class="vr-d">Hash registered on Avalanche C-Chain at '+esc(dt)+' UTC</div><div class="hb"><div class="hr"><div class="hl">REGISTRANT</div><div class="hv" style="font-size:10px">'+esc(d.registrant)+'</div></div></div>'}else{msg('Not found on blockchain');$('vOcR').className='vr on mm';$('vOcR').innerHTML='<div class="vr-i r">\u2717</div><div class="vr-t r">NOT FOUND</div><div class="vr-d">This hash is not registered on the Avalanche blockchain.</div>'}}catch(e){$('ov').classList.remove('on');msg('Blockchain query failed')}}
+</script>
+</body>
+</html>
